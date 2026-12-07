@@ -296,7 +296,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,400&family=Spectral+SC:wght@700&family=Uncial+Antiqua&display=swap",
   "base": "Conquista de territorio con rectángulos",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -311,7 +311,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Stardos+Stencil:wght@700&display=swap",
   "base": "Hundir la flota",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -326,7 +326,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,700;1,400&family=Righteous&display=swap",
   "base": "Paper Apps Golf",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -341,7 +341,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=El+Messiri:wght@600;700&display=swap",
   "base": "The Oregon Trail",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -356,7 +356,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,700;1,400&family=Arvo:wght@700&family=Sancreek&display=swap",
   "base": "On Tour",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -371,7 +371,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,700;1,400&family=Dosis:wght@700&family=Shojumaru&display=swap",
   "base": "En Garde",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
