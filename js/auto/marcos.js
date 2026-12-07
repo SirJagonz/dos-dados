@@ -43,7 +43,7 @@ export function compartido(def) {
   const quienTira = st => { const d = dentro(st); return d.length ? d[(st.ronda - 1) % d.length] : null; };
   function avanza(st) {
     st.d = null; st.hecho = [false, false];
-    if (st.ronda >= def.rondas || (def.acaba && dentro(st).some(i => def.acaba(st.j[i])))) st.fin = true; else st.ronda++;
+    if (st.ronda >= def.rondas || (def.fin && def.fin(st))) st.fin = true; else st.ronda++;
   }
   return {
     n: def.n, quienTira,

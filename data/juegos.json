@@ -101,7 +101,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@700&family=Limelight&display=swap",
   "base": "Shut the Box",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -116,7 +116,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Eagle+Lake&display=swap",
   "base": "Knister",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -131,7 +131,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,700;1,400&family=Rye&display=swap",
   "base": "30 Rails",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -146,7 +146,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700&family=Bungee&display=swap",
   "base": "13 Sheep",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -161,7 +161,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Marcellus+SC&family=Cormorant+Unicase:wght@700&display=swap",
   "base": "Utopia Engine",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -176,7 +176,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;1,400&family=Russo+One&family=Monoton&display=swap",
   "base": "Super-Skill Pinball",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {

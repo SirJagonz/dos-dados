@@ -136,3 +136,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .vsello { margin-top: auto; font-weight: 700; letter-spacing: .14em; font-size: 12px; }
 .reloj { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; } .reloj span { width: 16px; height: 16px; border: 1.5px solid var(--tinta); background: #fff; } .reloj span:nth-of-type(4n) { margin-right: 6px; }
 .reloj span.ido { background: var(--tinta); } .reloj small { flex: 1 1 100%; font-size: 12px; color: var(--gris); }
+.btn.mini { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.gran, .tirada b.gran { font: 400 46px/1 'Bebas Neue', sans-serif; }
+.cerrojos { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.cerrojo { aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 50%; background: #fff; font: 400 24px/1 'Bebas Neue', sans-serif; cursor: pointer; padding: 0; color: var(--tinta); }
+.cerrojo.sel { background: var(--azul); color: #fff; border-color: var(--azul); } .cerrojo.abierto { background: var(--tinta); color: #777; text-decoration: line-through; }
+.registro { background: #fff; border: 1.5px solid var(--tinta); padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; width: fit-content; margin: 0 auto; }
+.regfila { display: flex; gap: 6px; align-items: center; } .menos { font: 400 34px/1 'Bebas Neue', sans-serif; margin-right: 6px; }
+.cifra { width: 52px; height: 56px; border: 2px solid var(--tinta); background: #fff; font: 400 38px/1 'Bebas Neue', sans-serif; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--tinta); border-radius: 0; }
+.cifra.toca { border-style: dashed; border-color: var(--azul); cursor: pointer; }
+.dadosel { border: 3px solid transparent; background: none; padding: 2px; cursor: pointer; line-height: 0; } .dadosel.sel { border-color: var(--azul); }
+.pzona { border: 1.5px solid var(--tinta); background: #fff; padding: 5px 8px; display: flex; flex-direction: column; gap: 4px; } .pzona.activa { box-shadow: inset 5px 0 0 var(--azul); }
+.pzona > small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gris); }
+.pfila { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .pfila b { min-width: 22px; font-size: 13px; } .pfila.aqui { outline: 2px solid var(--azul); outline-offset: 2px; }
+.pb { width: 26px; height: 26px; border: 1.5px solid var(--tinta); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #fff; }
+.pb.on { background: var(--tinta); color: #fff; }
