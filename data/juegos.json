@@ -1,0 +1,482 @@
+[
+ {
+  "n": 1,
+  "titulo": "La Cripta del Rey Hueco",
+  "genero": "Mazmorra",
+  "lema": "Una incursión en solitario: doce antorchas, una llave y un rey que no quiere seguir muerto.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans+SC:wght@500;800&family=Grenze+Gotisch:wght@700&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 2,
+  "titulo": "Reinos de Tinta",
+  "genero": "Fantasía",
+  "lema": "Un reino por dibujar a golpe de dado: bosques, ríos, aldeas… y un dragón con malas pulgas.",
+  "chips": [
+   "1–2 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 3,
+  "titulo": "Deriva",
+  "genero": "Ciencia ficción",
+  "lema": "Seis módulos, dos dados y cada vez menos oxígeno: en cada tirada, algo funciona y algo se rompe.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@600;700&family=Orbitron:wght@900&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 4,
+  "titulo": "Pólvora y Sal",
+  "genero": "Piratas",
+  "lema": "Un duelo de capitanes: el viento manda, los tesoros esperan y el abordaje siempre es una opción.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,400&family=IM+Fell+English+SC&family=Pirata+One&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 5,
+  "titulo": "Villa Cuervo",
+  "genero": "Terror gótico",
+  "lema": "Tienta a la suerte sala a sala: cada tirada te acerca a un sello… o despierta a la casa.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@700&family=UnifrakturMaguntia&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 6,
+  "titulo": "Carretera de Ceniza",
+  "genero": "Postapocalíptico",
+  "lema": "Sesenta casillas de asfalto roto: pisa a fondo cuando puedas y levanta el pie cuando debas.",
+  "chips": [
+   "1–2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700&family=Black+Ops+One&display=swap",
+  "base": "",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 7,
+  "titulo": "El Golpe",
+  "genero": "Atraco",
+  "lema": "Nueve cerrojos, dos dados y una alarma con muy poca paciencia.",
+  "chips": [
+   "1–4 jugadores",
+   "2 dados",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@700&family=Limelight&display=swap",
+  "base": "Shut the Box",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 8,
+  "titulo": "Aquelarre",
+  "genero": "Brujería",
+  "lema": "Veinticinco frascos, veinticinco tiradas y un estante que nunca queda como querías.",
+  "chips": [
+   "1–2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Almendra+SC&family=Eagle+Lake&display=swap",
+  "base": "Knister",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 9,
+  "titulo": "Raíles del Oeste",
+  "genero": "Western",
+  "lema": "Treinta tramos de vía para unir cuatro estaciones con una mina. El terreno no espera.",
+  "chips": [
+   "1+ jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,700;1,400&family=Rye&display=swap",
+  "base": "30 Rails",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 10,
+  "titulo": "Cercado Jurásico",
+  "genero": "Dinosaurios",
+  "lema": "Diez vallas como mucho para poner orden en un parque que se te ha ido de las manos.",
+  "chips": [
+   "1+ jugadores",
+   "1 dado",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700&family=Bungee&display=swap",
+  "base": "13 Sheep",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 11,
+  "titulo": "La Cámara de Thot",
+  "genero": "Egipto",
+  "lema": "Seis cifras, una resta y una tumba que solo se abre a quien afina el cálculo.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Marcellus+SC&family=Cormorant+Unicase:wght@700&display=swap",
+  "base": "Utopia Engine",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 12,
+  "titulo": "Bola Extra",
+  "genero": "Recreativa",
+  "lema": "Tres bolas, dos flippers y una mesa que se va quedando sin casillas.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;1,400&family=Russo+One&family=Monoton&display=swap",
+  "base": "Super-Skill Pinball",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 13,
+  "titulo": "Farol",
+  "genero": "Taberna",
+  "lema": "Dos dados bajo un vaso y una sola pregunta: ¿te lo crees?",
+  "chips": [
+   "2–6 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400;0,700;1,400&family=IM+Fell+English+SC&family=Berkshire+Swash&display=swap",
+  "base": "Mia (Mäxchen)",
+  "auto": true,
+  "solohoja": false
+ },
+ {
+  "n": 14,
+  "titulo": "Circo Máximo",
+  "genero": "Roma",
+  "lema": "Once cuadrigas, cinco apuestas por cabeza y una pregunta: ¿cuándo te mojas?",
+  "chips": [
+   "2–4 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@700;900&display=swap",
+  "base": "Carrera de caballos con dados",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 15,
+  "titulo": "La Sima",
+  "genero": "Espeleología",
+  "lema": "Cuanto más cargas, más despacio subes y más deprisa se apaga la lámpara de todos.",
+  "chips": [
+   "2–4 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Amatic+SC:wght@700&display=swap",
+  "base": "Deep Sea Adventure",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 16,
+  "titulo": "Amanecer",
+  "genero": "Zombis",
+  "lema": "Doce horas, seis barricadas y un bosque que no deja de moverse.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,700;1,400&family=Oswald:wght@600&family=Creepster&display=swap",
+  "base": "Castle Panic",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 17,
+  "titulo": "Parque 9",
+  "genero": "Bomberos",
+  "lema": "Cuatro puntos de acción por turno y un incendio que tira los dados dos veces.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Saira+Condensed:wght@700&family=Anton&display=swap",
+  "base": "Flash Point",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 18,
+  "titulo": "Neón",
+  "genero": "Ciberpunk",
+  "lema": "Cada tirada paga a los dos. La cuestión es a quién le paga más.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Audiowide&display=swap",
+  "base": "Space Base",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 19,
+  "titulo": "El Templo de Jade",
+  "genero": "Aventura",
+  "lema": "Cada paso deja más oro en tu mano y una trampa más cerca de repetirse.",
+  "chips": [
+   "2–4 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,700;1,400&family=Josefin+Slab:wght@700&family=Fredericka+the+Great&display=swap",
+  "base": "Diamant (Incan Gold)",
+  "auto": true,
+  "solohoja": false
+ },
+ {
+  "n": 20,
+  "titulo": "Landnám",
+  "genero": "Vikingos",
+  "lema": "Cada tirada es una parcela. El problema es que al otro clan también le gusta esa orilla.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,400&family=Spectral+SC:wght@700&family=Uncial+Antiqua&display=swap",
+  "base": "Conquista de territorio con rectángulos",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 21,
+  "titulo": "Operación Sonar",
+  "genero": "Guerra Fría",
+  "lema": "Dos flotas ocultas. Los dados dicen dónde puedes disparar; tú decides si prefieres preguntar.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Stardos+Stencil:wght@700&display=swap",
+  "base": "Hundir la flota",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 22,
+  "titulo": "Hoyo en la Luna",
+  "genero": "Golf lunar",
+  "lema": "Dos dados, ocho direcciones y un green a 384.000 kilómetros de casa.",
+  "chips": [
+   "1–2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,700;1,400&family=Righteous&display=swap",
+  "base": "Paper Apps Golf",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 23,
+  "titulo": "Caravana",
+  "genero": "Desierto",
+  "lema": "Agua justa, camellos contados y un zoco que no espera a nadie.",
+  "chips": [
+   "1 jugador",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=El+Messiri:wght@600;700&display=swap",
+  "base": "The Oregon Trail",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 24,
+  "titulo": "La Gran Gira",
+  "genero": "Circo",
+  "lema": "Treinta pueblos, quince tiradas y un cartel que solo luce si las fechas van en orden.",
+  "chips": [
+   "1+ jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,700;1,400&family=Arvo:wght@700&family=Sancreek&display=swap",
+  "base": "On Tour",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 25,
+  "titulo": "El Puente",
+  "genero": "Japón feudal",
+  "lema": "Un dado para moverte y otro para cubrirte. El golpe solo entra a la distancia justa.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,700;1,400&family=Dosis:wght@700&family=Shojumaru&display=swap",
+  "base": "En Garde",
+  "auto": false,
+  "solohoja": false
+ },
+ {
+  "n": 26,
+  "titulo": "Ur",
+  "genero": "Mesopotamia",
+  "lema": "Veinte casillas, cinco rosetas y cuatro milenios de partidas a tus espaldas.",
+  "chips": [
+   "2 jugadores",
+   "2 dados",
+   "20 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Castoro+Titling&display=swap",
+  "base": "Juego Real de Ur",
+  "auto": true,
+  "solohoja": false
+ },
+ {
+  "n": 27,
+  "titulo": "Dédalo",
+  "genero": "Mito griego",
+  "lema": "Tres laberintos donde lo difícil no son los muros, sino la regla para caminar.",
+  "chips": [
+   "1 jugador",
+   "Solo la hoja",
+   "15 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Marcellus+SC&family=Forum&display=swap",
+  "base": "Laberintos lógicos de Robert Abbott",
+  "auto": false,
+  "solohoja": true
+ },
+ {
+  "n": 28,
+  "titulo": "Ochomil",
+  "genero": "Alpinismo",
+  "lema": "Piedra, papel o tijera, pero cada señal sube distinto y el rival ve lo que te hace falta.",
+  "chips": [
+   "2 jugadores",
+   "Solo la hoja",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700&family=Bebas+Neue&display=swap",
+  "base": "Glico",
+  "auto": true,
+  "solohoja": true
+ },
+ {
+  "n": 29,
+  "titulo": "Bloqueo",
+  "genero": "Ciencia ficción",
+  "lema": "Tres cruceros que no pueden dar marcha atrás contra una nave que va adonde quiere.",
+  "chips": [
+   "2 jugadores",
+   "Solo la hoja",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Michroma&display=swap",
+  "base": "La Liebre y los Sabuesos",
+  "auto": true,
+  "solohoja": true
+ },
+ {
+  "n": 30,
+  "titulo": "El Faro",
+  "genero": "Terror gótico",
+  "lema": "Una aventura en solitario donde el azar se consulta con los ojos cerrados.",
+  "chips": [
+   "1 jugador",
+   "Solo la hoja",
+   "5 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@700&family=Metamorphous&display=swap",
+  "base": "Librojuegos de Lobo Solitario",
+  "auto": false,
+  "solohoja": true
+ },
+ {
+  "n": 31,
+  "titulo": "La Diana",
+  "genero": "Taberna",
+  "lema": "Dardos sin dardos: apuntas con los ojos abiertos y tiras con ellos cerrados.",
+  "chips": [
+   "1 o más jugadores",
+   "Solo la hoja",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Oswald:wght@600&family=Alfa+Slab+One&display=swap",
+  "base": "Dardos",
+  "auto": false,
+  "solohoja": true
+ },
+ {
+  "n": 32,
+  "titulo": "La Dama y el Trono",
+  "genero": "Corte medieval",
+  "lema": "Una sola pieza, dos jugadores y una esquina. El que llega, reina.",
+  "chips": [
+   "2 jugadores",
+   "Solo la hoja",
+   "10 min"
+  ],
+  "fuentes": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@700&family=Playfair+Display:ital,wght@1,900&display=swap",
+  "base": "Juego de Wythoff",
+  "auto": true,
+  "solohoja": true
+ }
+]
