@@ -206,7 +206,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@700;900&display=swap",
   "base": "Carrera de caballos con dados",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -221,7 +221,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Amatic+SC:wght@700&display=swap",
   "base": "Deep Sea Adventure",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -236,7 +236,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,700;1,400&family=Oswald:wght@600&family=Creepster&display=swap",
   "base": "Castle Panic",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -251,7 +251,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Saira+Condensed:wght@700&family=Anton&display=swap",
   "base": "Flash Point",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -266,7 +266,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Audiowide&display=swap",
   "base": "Space Base",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {

@@ -151,3 +151,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .pfila { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .pfila b { min-width: 22px; font-size: 13px; } .pfila.aqui { outline: 2px solid var(--azul); outline-offset: 2px; }
 .pb { width: 26px; height: 26px; border: 1.5px solid var(--tinta); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #fff; }
 .pb.on { background: var(--tinta); color: #fff; }
+.red { border: 2px solid; background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 5px; } .red > small { font-weight: 700; font-size: 12.5px; }
+.torres { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.torre { border: 1.5px solid var(--tinta); background: #fff; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 2px; font: inherit; color: inherit; border-radius: 0; min-width: 0; }
+.torre b { text-align: center; font-size: 13px; line-height: 1.1; } .torre.activa { background: #fff3c4; } .torre.toca { border-color: var(--azul); border-width: 2.5px; cursor: pointer; }
+.vent { height: 15px; border: 1px solid var(--tinta); font-size: 9.5px; line-height: 13px; text-align: center; color: var(--gris); }
