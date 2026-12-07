@@ -11,7 +11,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans+SC:wght@500;800&family=Grenze+Gotisch:wght@700&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -26,7 +26,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -41,7 +41,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@600;700&family=Orbitron:wght@900&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -56,7 +56,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,400&family=IM+Fell+English+SC&family=Pirata+One&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -71,7 +71,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@700&family=UnifrakturMaguntia&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
@@ -86,7 +86,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700&family=Black+Ops+One&display=swap",
   "base": "",
-  "auto": false,
+  "auto": true,
   "solohoja": false
  },
  {
