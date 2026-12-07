@@ -16,12 +16,17 @@ El archivo `.nojekyll` ya está incluido. Todas las rutas son relativas, así qu
 2. La otra abre el enlace o escribe el código en **Unirme**.
 3. Cualquiera de los dos elige juego: los dos móviles van a la misma pantalla.
 
-Sin sala también funciona en un solo móvil: la mesa completa y, pasándose el teléfono, los juegos automáticos por turnos (Ur, Bloqueo, La Dama y el Trono).
+Sin sala también funciona en un solo móvil: los solitarios tal cual y los juegos por turnos pasándose el teléfono.
 
-### Dos modos
+### Dos modos en cada juego
 
-- **Hoja (mesa compartida), los 32 juegos.** La hoja imprimible en pantalla con zoom. Lápiz, fichas y dados se sincronizan; las reglas las aplicáis vosotros, como en papel. La **tinta privada** solo la ve quien la dibuja (para flotas, claves o la hoja propia en los juegos de «cada uno con la suya»).
-- **Jugar (reglas automáticas), 6 juegos por ahora:** 13 Farol, 19 El Templo de Jade, 26 Ur, 28 Ochomil, 29 Bloqueo y 32 La Dama y el Trono. Turnos, jugadas válidas, puntuación y final de partida los lleva la página. Las decisiones secretas (señal, tirada bajo el vaso, seguir o salir) se comprometen con un hash y se enseñan después, así que ningún móvil ve la del otro antes de tiempo.
+- **Jugar (reglas automáticas), los 32 juegos.** Turnos, jugadas válidas, puntuación y final de partida los lleva la página.
+  - *Duelos y carreras por turnos* (Pólvora y Sal, Villa Cuervo, Carretera de Ceniza, Circo Máximo, La Sima, Neón, Landnám, El Puente, Ur, Bloqueo, La Dama y el Trono…): una partida para los dos.
+  - *Decisiones secretas* (Farol, Ochomil, El Templo de Jade, Operación Sonar): cada móvil se compromete con un hash y enseña después, así que ninguno ve la jugada del otro antes de tiempo. Necesitan dos móviles.
+  - *Tira y escribe con tirada común* (Reinos de Tinta, Aquelarre, Raíles del Oeste, Cercado Jurásico, La Gran Gira): una tirada vale para los dos y cada uno la usa en su hoja; se puede mirar la del otro.
+  - *Solitarios* (La Cripta, Deriva, El Golpe, Thot, Bola Extra, Amanecer, Parque 9, Hoyo en la Luna, Caravana, Dédalo, El Faro): cada jugador lleva su partida y el marcador las compara.
+  - *La Diana*: miras la diana tres segundos, se tapa y tocas la pantalla a ciegas.
+- **Hoja (mesa compartida).** La hoja imprimible en pantalla con zoom. Lápiz, fichas y dados se sincronizan; las reglas las aplicáis vosotros, como en papel. La **tinta privada** solo la ve quien la dibuja.
 
 ## Conexión
 
@@ -39,13 +44,13 @@ js/main.js          portada, salas y vistas
 js/net.js           transporte: Trystero o pestañas locales (?local=1, para pruebas)
 js/sala.js          documento compartido: operaciones, copia al entrar, reparación de desajustes
 js/mesa.js          mesa compartida (zoom, tinta, fichas, dados)
-js/auto/*.js        un módulo por juego con reglas automáticas
+js/auto/*.js        un módulo por juego; marcos.js adapta solitarios y «tira y escribe»
 hojas/NN.html       las 32 hojas, extraídas de las imprimibles
 data/juegos.json    catálogo
 vendor/             Trystero 0.27.0 empaquetado (nostr, torrent, ws-relay)
 ```
 
-Añadir reglas automáticas a otro juego es escribir un módulo con `init()`, `apply(estado, acción, asiento)` y `render(raíz, estado, api)`, registrarlo en `js/auto/index.js` y marcarlo con `"auto": true` en `data/juegos.json`.
+Cada juego es un módulo con `init()`, `apply(estado, acción, asiento)` y `render(raíz, estado, api)`, registrado en `js/auto/index.js`. `apply` es determinista: el azar viaja dentro de la acción, para que los dos móviles lleguen al mismo estado.
 
 ## Probar en local
 

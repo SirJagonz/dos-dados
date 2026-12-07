@@ -77,7 +77,7 @@ function pintaPill() {
 }
 
 // ---------- portada
-const FILTROS = [['todos', 'Todos'], ['dos', 'Para dos'], ['solo', 'En solitario'], ['auto', 'Reglas automáticas'], ['hoja', 'Sin dados']];
+const FILTROS = [['todos', 'Todos'], ['dos', 'Para dos'], ['solo', 'En solitario'], ['hoja', 'Sin dados']];
 const pasa = j => filtro === 'todos' || (filtro === 'auto' && j.auto) || (filtro === 'hoja' && j.solohoja)
   || (filtro === 'solo' && /^1/.test(j.chips[0] || '')) || (filtro === 'dos' && /2|más/.test(j.chips[0] || ''));
 
@@ -93,7 +93,7 @@ function panelSala() {
       h('div', { class: 'fila' },
         h('button', { class: 'btn primario', type: 'button', onclick: () => abreSala(codigoSala(), true) }, 'Crear sala'),
         h('form', { class: 'unir', onsubmit: e => { e.preventDefault(); abreSala(cod.value); } }, cod, h('button', { class: 'btn', type: 'submit' }, 'Unirme'))),
-      h('p', { class: 'nota' }, 'Sin sala puedes abrir cualquier juego en este móvil: la mesa funciona igual y los de reglas automáticas por turnos se juegan pasándolo.'));
+      h('p', { class: 'nota' }, 'Sin sala también se juega en este móvil: los solitarios tal cual y los de turnos, pasándolo. Los que se deciden en secreto (Farol, Ochomil, El Templo de Jade, Operación Sonar) necesitan dos móviles.'));
   }
   const est = { conectando: 'Abriendo la sala…', esperando: 'Esperando a la otra persona…', conectado: 'Conectados.', error: 'Sin conexión.' }[sala.estado] || '';
   const enlace = h('input', { class: 'campo', type: 'text', readonly: true, value: enlaceSala(), 'aria-label': 'Enlace de la sala', onfocus: e => e.target.select() });
@@ -111,7 +111,7 @@ function panelSala() {
 function pintaPortada() {
   const lista = JUEGOS.filter(pasa);
   $vista.replaceChildren(h('div', { class: 'portada' },
-    h('header', { class: 'cabecera' }, h('h1', {}, 'Dos Dados'), h('p', {}, '32 juegos de mesa de una hoja, para jugar a dos móviles.')),
+    h('header', { class: 'cabecera' }, h('h1', {}, 'Dos Dados'), h('p', {}, '32 juegos de mesa de una hoja, para jugar a dos móviles. Todos llevan las reglas dentro.')),
     panelSala(),
     h('nav', { class: 'filtros', 'aria-label': 'Filtrar juegos' }, FILTROS.map(([k, t]) => h('button', { class: 'filtro', type: 'button', 'aria-pressed': filtro === k ? 'true' : 'false', onclick: () => { filtro = k; pintaPortada(); } }, t))),
     h('div', { class: 'rejilla' }, lista.map(j => h('button', { class: 'carta', type: 'button', onclick: () => sala.op({ k: 'nav', juego: j.n, modo: j.auto ? 'auto' : 'mesa' }) },
@@ -119,10 +119,10 @@ function pintaPortada() {
       h('span', { class: 'gen' }, j.genero),
       h('b', { class: 'tit' }, j.titulo),
       h('span', { class: 'lema' }, j.lema),
-      h('span', { class: 'chips' }, j.chips.map(c => h('i', {}, c)), j.auto ? h('i', { class: 'auto' }, 'Reglas automáticas') : null)))),
+      h('span', { class: 'chips' }, j.chips.map(c => h('i', {}, c)))))),
     h('footer', { class: 'pie' },
       h('button', { class: 'enlace', type: 'button', onclick: ajustes }, 'Ajustes de conexión'),
-      h('span', {}, 'Conexión directa entre navegadores con Trystero. Sin servidor de juego ni cuentas.'))));
+      h('span', {}, 'En cada juego, «Jugar» lleva las reglas y «Hoja» muestra la hoja imprimible con lápiz, fichas y dados compartidos.'), h('span', {}, 'Conexión directa entre navegadores con Trystero. Sin servidor de juego ni cuentas.'))));
 }
 
 function ajustes() {

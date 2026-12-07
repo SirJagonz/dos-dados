@@ -401,7 +401,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Marcellus+SC&family=Forum&display=swap",
   "base": "Laberintos lógicos de Robert Abbott",
-  "auto": false,
+  "auto": true,
   "solohoja": true
  },
  {
@@ -446,7 +446,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@700&family=Metamorphous&display=swap",
   "base": "Librojuegos de Lobo Solitario",
-  "auto": false,
+  "auto": true,
   "solohoja": true
  },
  {
@@ -461,7 +461,7 @@
   ],
   "fuentes": "https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Oswald:wght@600&family=Alfa+Slab+One&display=swap",
   "base": "Dardos",
-  "auto": false,
+  "auto": true,
   "solohoja": true
  },
  {
