@@ -153,6 +153,8 @@ function dialogoSala() {
   const dlg = dialogo('', panelSala(), h('div', { class: 'fila' }, h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'Cerrar')));
   dlg.addEventListener('click', e => { if (e.target.closest('.btn')) setTimeout(() => dlg.open && dlg.close(), 50); });
 }
+// Navegadores sin unidades dvh: la altura real de la ventana, medida a mano.
+if (!CSS.supports('height', '100dvh')) { const mide = () => document.documentElement.style.setProperty('--alto-app', innerHeight + 'px'); mide(); addEventListener('resize', mide); }
 function vistaJuego(j, modo) {
   const cuerpo = h('div', { class: 'cuerpo m-' + modo }), nn = String(j.n).padStart(2, '0'), cierra = f => e => { e.target.closest('dialog').close(); f(); };
   const irA = m => sala.op({ k: 'nav', juego: j.n, modo: m });
@@ -188,8 +190,8 @@ function vistaJuego(j, modo) {
     // Último recurso para pantallas muy bajas: si algo no cabe, se reduce la letra de los mandos hasta que quepa.
     const encaja = () => { for (const k of [1, .92, .84, .76, .68]) { zona.style.setProperty('--k', k); if (zona.scrollHeight <= zona.clientHeight + 1) break; } };
     const pinta = () => { const st = sala.doc.auto[j.n]; if (!st || !zona.isConnected) return; nuevoPintado(); mod.render(zona, st, api); encaja(); };
-    pinta(); addEventListener('resize', encaja);
-    return { pinta: o => { if (!o || o.k !== 'm') pinta(); }, destruye: () => removeEventListener('resize', encaja) };
+    pinta(); const ro = new ResizeObserver(encaja); ro.observe(zona); // también cuando el navegador enseña o esconde su barra
+    return { pinta: o => { if (!o || o.k !== 'm') pinta(); }, destruye: () => ro.disconnect() };
   }
   const m = montaMesa(cuerpo, { sala, juego: j });
   return { destruye: m.destruye };
