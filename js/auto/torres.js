@@ -1,6 +1,6 @@
 // 38 · Torres de Marfil — mover, construir y llegar antes al tercer piso.
 import { COL, h, pieza } from '../util.js';
-import { aro, lateAro, letra, pulsa, tinta } from '../mano.js';
+import { aro, lateAro, letra, marco, pulsa, tinta } from '../mano.js';
 import { boton, fila, ico, lienzo, pantalla, voz } from './comun.js';
 import { deMesa } from './demesa.js';
 import * as M from '../reglas/torres.js';
@@ -23,7 +23,7 @@ export default deMesa({
     for (let c = 0; c < 25; c++) {
       const cx = CX(c), cy = CY(c), hh = q.h[c]; for (let i = 0; i < hh; i++) svg.append(pieza(`piso${i + 1}`, cx, cy + 1 - i * SU, 62)); if (q.t[c]) svg.append(pieza('cupula', cx, nivel(q, c) - 13, 52 - hh * 4));
       if (hh || q.t[c]) svg.append(letra(cx + 25, cy + 26, q.t[c] ? '×' : hh, 15, { titulo: true, halo: '#fffdf6', color: hh === 3 && !q.t[c] ? '#a3281c' : '#1e1a18' }));
-      const s0 = M.quien(q, c); if (u && u.c === c && !(pl && pl.a.length)) svg.append(tinta(aro(cx, cy + 14 - hh * SU, 27), 1.8, COL[u.s]));
+      const s0 = M.quien(q, c); if (u && u.c === c && !(pl && pl.a.length)) svg.append(tinta(marco(cx - 31, cy - 29, 62, 58), 2.2, COL[u.s]));
       if (s0 != null) { const y = nivel(q, c); if (pl && pl.i != null && s0 === v && q.m[v][pl.i] === c) svg.append(tinta(aro(cx, y - 2, 22), 3, '#e2b04a')); svg.append(pieza('mago' + s0, cx, y - 18, 40)); }
       const marca = (f, col = COL[v]) => { const y = nivel(q, c) - (q.h[c] ? 1 : 14); svg.append(lateAro(cx, y, 17, col, 2.6)); tocas.push(pulsa(cx - 32, cy - 30, 64.4, 60.4, f)); };
       if (mia && p.fase === 'coloca' && s0 == null) marca(() => x.envia({ t: 'coloca', c }));

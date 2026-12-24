@@ -25,7 +25,14 @@ export function necesitaRival(api) {
 }
 // svg con su fondo dibujado. Algunos fondos siguen «ex» unidades por arriba y por abajo: en un móvil alto se ve
 // más dibujo y en uno bajo se recorta, sin mover el tablero.
-const EX = { '05': 70, '13': 120, '18': 52, '19': 92, '22': 130, '25': 100, '29': 115, '33': 80, '34': 80, '35': 90, '36': 80, '37': 80, '38': 80, '39': 80, '40': 80 };
+const EX = { '05': 70, '13': 120, '18': 52, '19': 92, '22': 130, '25': 100, '29': 115, '33': 80, '34': 80, '35': 90, '36': 80, '37': 80, '38': 80, '39': 80, '40': 80, '33a': 80, '34a': 80, '35a': 80, '39a': 80, '40a': 80 };
+// alto (en unidades de 344 de ancho) que le va a quedar al tablero en esta pantalla; tumbado, el de siempre
+export function cabida(root, alto, datos = false, base = 372) {
+  const w = root.clientWidth - 16, hh = root.clientHeight; if (w < 50 || hh < 50 || matchMedia('(orientation: landscape) and (max-height: 540px)').matches) return base;
+  return Math.max(base, (hh - 6 - 36 - alto - (datos ? 52 : 10)) * 344 / w);
+}
+// enseña más alto del mismo dibujo, repartido por arriba y por abajo
+export const estira = (svg, base, H) => { svg.setAttribute('viewBox', `0 ${(base - H) / 2} 344 ${H}`); return svg; };
 export function lienzo(fondo, w, hh, etiqueta, clase = '') {
   const e = s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'tablero ' + clase, role: 'img', 'aria-label': etiqueta, preserveAspectRatio: 'xMidYMid meet' });
   const ex = fondo ? EX[fondo] ?? (fondo.startsWith('30-') ? 66 : 0) : 0; if (fondo) e.append(lamina('t/' + fondo, 0, -ex, w, hh + 2 * ex)); return e;

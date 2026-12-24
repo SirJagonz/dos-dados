@@ -208,34 +208,47 @@ MED = [(50, -14), (114, 50), (50, 114), (-14, 50)]
 def camino(D, l):
     if len(l) == 1: a = MED[l[0]]; senda(D, f'M{a[0]} {a[1]}L{50 + (a[0] - 50) * .1} {50 + (a[1] - 50) * .1}')
     else: a, b = MED[l[0]], MED[l[1]]; senda(D, f'M{a[0]} {a[1]}L{50 + (a[0] - 50) * .72} {50 + (a[1] - 50) * .72}Q50 50 {50 + (b[0] - 50) * .72} {50 + (b[1] - 50) * .72}L{b[0]} {b[1]}')
+GIRO = [0] # cuartos de vuelta de la loseta que se está dibujando: el terreno gira, las casas no
+def donde(x, y):
+    for _ in range(GIRO[0]): x, y = 100 - y, x
+    return x, y
 def casita(D, x, y, w=17, c='teja'):
-    h = w * .56; D.f(f'M{x - w / 2} {y}v{-h}h{w}v{h}z', 'crema', .75); D.f(f'M{x - w * .62} {y - h}L{x} {y - h - w * .56}L{x + w * .62} {y - h}z', c, .8); D.n(f'M{x - w * .12} {y}v{-h * .6}h{w * .24}v{h * .6}z', 0)
+    x, y = donde(x, y - w * .42); y += w * .42; h = w * .56; D.f(f'M{x - w / 2} {y}v{-h}h{w}v{h}z', 'crema', .75); D.f(f'M{x - w * .62} {y - h}L{x} {y - h - w * .56}L{x + w * .62} {y - h}z', c, .8); D.n(f'M{x - w * .12} {y}v{-h * .6}h{w * .24}v{h * .6}z', 0)
+def casitas(D, l): [casita(D, *q) for q in sorted(l, key=lambda q: donde(q[0], q[1] - q[2] * .42)[1])]
+@contextmanager
+def terreno(D):
+    with giro(D, GIRO[0]): yield
 VIL = '#dcb67e'
-def muro(D, d, t=2.6): D.l(d, t * 1.5); D.l(d, t * .72, '#a08a72')
+def muro(D, d, t=2.6):
+    with terreno(D): D.l(d, t * 1.5); D.l(d, t * .72, '#a08a72')
+def solar(D, d):
+    with terreno(D): D.f(d, VIL, 0)
 def villa(D, l, esc, sem=0):
     k = tuple(l)
-    if len(k) == 4: D.f('M-6 -6H106V106H-6z', VIL, 0); q = [(22, 34, 19, 'teja'), (50, 28, 17, 'azul'), (78, 36, 19, 'teja'), (24, 64, 17, 'ocre'), (76, 66, 18, 'azul'), (30, 92, 19, 'teja'), (56, 94, 17, 'ocre'), (82, 94, 17, 'teja')]; [casita(D, *c) for c in q]; D.f('M41 74V44h18v30z', 'piedra', 1); D.f('M37 46L50 26L63 46z', 'vino', 1); D.n('M46 74v-10q4-5 8 0v10z', 0)
-    elif len(k) == 3: # N E O
-        D.f('M-6 -6H106V104Q82 66 50 66Q18 66 -6 104z', VIL, 0); [casita(D, *c) for c in ((20, 28, 19, 'teja'), (46, 22, 17, 'ocre'), (74, 28, 20, 'azul'), (16, 60, 17, 'azul'), (40, 54, 18, 'teja'), (64, 54, 17, 'teja'), (86, 60, 17, 'ocre'))]; muro(D, 'M-6 104Q18 66 50 66Q82 66 106 104')
-    elif k == (0, 3): D.f('M-6 -6H108Q56 52 -6 108z', VIL, 0); [casita(D, *c) for c in ((18, 26, 19, 'teja'), (44, 20, 17, 'azul'), (70, 18, 16, 'teja'), (16, 54, 18, 'ocre'), (40, 46, 18, 'teja'), (14, 80, 15, 'azul'))]; muro(D, 'M108 -6Q56 52 -6 108')
-    elif k == (1, 3): D.f('M-6 -4Q50 38 106 -4V104Q50 62 -6 104z', VIL, 0); [casita(D, *c) for c in ((14, 40, 17, 'teja'), (15, 70, 17, 'azul'), (38, 54, 17, 'ocre'), (62, 54, 17, 'teja'), (86, 40, 17, 'azul'), (85, 70, 17, 'teja'))]; muro(D, 'M-6 -4Q50 38 106 -4'); muro(D, 'M-6 104Q50 62 106 104')
+    if len(k) == 4: solar(D, 'M-6 -6H106V106H-6z'); casitas(D, [(22, 34, 19, 'teja'), (50, 28, 17, 'azul'), (78, 36, 19, 'teja'), (24, 64, 17, 'ocre'), (76, 66, 18, 'azul'), (30, 92, 19, 'teja'), (56, 94, 17, 'ocre'), (82, 94, 17, 'teja')]); D.f('M41 74V44h18v30z', 'piedra', 1); D.f('M37 46L50 26L63 46z', 'vino', 1); D.n('M46 74v-10q4-5 8 0v10z', 0)
+    elif len(k) == 3: solar(D, 'M-6 -6H106V104Q82 66 50 66Q18 66 -6 104z'); casitas(D, [(20, 28, 19, 'teja'), (46, 22, 17, 'ocre'), (74, 28, 20, 'azul'), (16, 60, 17, 'azul'), (40, 54, 18, 'teja'), (64, 54, 17, 'teja'), (86, 60, 17, 'ocre')]); muro(D, 'M-6 104Q18 66 50 66Q82 66 106 104')
+    elif k == (0, 3): solar(D, 'M-6 -6H108Q56 52 -6 108z'); casitas(D, [(18, 26, 19, 'teja'), (44, 20, 17, 'azul'), (70, 18, 16, 'teja'), (16, 54, 18, 'ocre'), (40, 46, 18, 'teja'), (14, 80, 15, 'azul')]); muro(D, 'M108 -6Q56 52 -6 108')
+    elif k == (1, 3): solar(D, 'M-6 -4Q50 38 106 -4V104Q50 62 -6 104z'); casitas(D, [(14, 40, 17, 'teja'), (15, 70, 17, 'azul'), (38, 56, 17, 'ocre'), (62, 56, 17, 'teja'), (86, 40, 17, 'azul'), (85, 70, 17, 'teja')]); muro(D, 'M-6 -4Q50 38 106 -4'); muro(D, 'M-6 104Q50 62 106 104')
     else:
-        with giro(D, k[0]): D.f('M-4 -6H104Q82 32 50 32Q18 32 -4 -6z', VIL, 0); [casita(D, *c) for c in ((28, 16, 14, 'teja'), (50, 24, 16, 'azul'), (72, 16, 14, 'ocre'))]; muro(D, 'M-4 -6Q18 32 50 32Q82 32 104 -6')
+        g0 = GIRO[0]; GIRO[0] = (g0 + k[0]) % 4
+        try: solar(D, 'M-4 -6H104Q82 32 50 32Q18 32 -4 -6z'); casitas(D, [(28, 17, 14, 'teja'), (50, 24, 16, 'azul'), (72, 17, 14, 'ocre')]); muro(D, 'M-4 -6Q18 32 50 32Q82 32 104 -6')
+        finally: GIRO[0] = g0
     if esc:
-        x, y = {4: (50, 90), 3: (62, 78)}.get(len(k), (12, 12) if k == (0, 3) else (50, 50))
-        if len(k) == 3: x, y = 50, 40
-        if len(k) == 4: x, y = 50, 52
-        with D.en(x, y, .2): 
+        x, y = donde(*{4: (50, 52), 3: (50, 40)}.get(len(k), (12, 12) if k == (0, 3) else (50, 50)))
+        with D.en(x, y, .2):
             with D.en(-50, -50): D.f('M50 2Q70 14 94 12Q98 68 50 100Q2 68 6 12Q30 14 50 2z', 'azul', 1.5); D.f(estrella(50, 48, 30, 13), 'oro', 1)
 def ermita(D): D.f('M34 66V42H60V66z', 'papel', 1); D.f('M30 44L47 28L64 44z', 'teja', 1); D.f('M58 66V30H72V66z', 'papel', 1); D.f('M55 32L65 14L75 32z', 'azul', 1); D.l('M65 14V6M61 9h8', .9); D.n('M42 66v-9q5-6 10 0v9z', 0); D.n(circ(65, 42, 2.6), 0); D.r('M66 30H72V66H66z', 60, 4, .4); [D.f(f'M{x} {y}q-3-5 0-7q3 2 0 7z', 'bosque', .5) for x, y in ((26, 68), (80, 70))]
 LOSETA = [[('E', [])], [('E', []), ('R', [2])], [('C', [0, 1, 2, 3], 1)], [('C', [0, 1, 3], 1)], [('C', [0, 1, 3]), ('R', [2])], [('C', [0, 3], 1)], [('C', [0, 3]), ('R', [1, 2])], [('C', [1, 3])], [('C', [0]), ('C', [1])], [('C', [0]), ('C', [2])], [('C', [0])], [('C', [0]), ('R', [1, 3])], [('C', [0]), ('R', [1, 2])], [('C', [0]), ('R', [3, 2])], [('C', [0]), ('R', [1]), ('R', [2]), ('R', [3])], [('R', [0, 2])], [('R', [2, 3])], [('R', [1]), ('R', [2]), ('R', [3])]]
-def _los(i):
+def _los(i, g=0):
     def f(D):
+        GIRO[0] = g
         D.f('M-6 -6H106V106H-6z', '#a9c07a', 0, tapa=False); r = random.Random(i * 7 + 3); [D.a(circ(r.uniform(5, 95), r.uniform(5, 95), r.uniform(8, 18), r.uniform(6, 12)), '#96b168', .6) for _ in range(5)]
         [D.mata(r.uniform(8, 92), r.uniform(14, 96), 5, 3, .5, '#4d6b3a') for _ in range(9)]
-        if i in (0, 1, 10, 15, 16): [arbol(D, x, y, 19, c, .7, q) for q, (x, y, c) in enumerate({0: ((14, 30, 'hoja'), (88, 34, 'verde'), (20, 94, 'verde'), (84, 96, 'hoja')), 1: ((14, 30, 'verde'), (88, 92, 'hoja')), 10: ((22, 76, 'hoja'), (74, 84, 'verde'), (48, 92, 'hoja')), 15: ((16, 40, 'hoja'), (84, 76, 'verde')), 16: ((76, 34, 'hoja'), (88, 62, 'verde'), (56, 26, 'verde'))}[i])]
-        sg = LOSETA[i]; [camino(D, s[1]) for s in sg if s[0] == 'R']
+        if i in (0, 1, 10, 15, 16): [arbol(D, *(lambda p: (p[0], p[1] + 8))(donde(x, y - 8)), 19, c, .7, q) for q, (x, y, c) in enumerate({0: ((14, 30, 'hoja'), (88, 34, 'verde'), (20, 94, 'verde'), (84, 96, 'hoja')), 1: ((14, 30, 'verde'), (88, 92, 'hoja')), 10: ((22, 76, 'hoja'), (74, 84, 'verde'), (48, 92, 'hoja')), 15: ((16, 40, 'hoja'), (84, 76, 'verde')), 16: ((76, 34, 'hoja'), (88, 62, 'verde'), (56, 26, 'verde'))}[i])]
+        sg = LOSETA[i]
+        with terreno(D): [camino(D, s[1]) for s in sg if s[0] == 'R']
         if sum(s[0] == 'R' for s in sg) == 3: D.f(circ(50, 50, 11), '#efdcae', .9); D.f(circ(50, 50, 5), 'gris', .7)
-        [villa(D, s[1], len(s) > 2) for s in sg if s[0] == 'C']; [ermita(D) for s in sg if s[0] == 'E']; D.l('M1 1H99V99H1z', .7, '#3b3222')
+        [villa(D, s[1], len(s) > 2) for s in sg if s[0] == 'C']; [ermita(D) for s in sg if s[0] == 'E']; D.l('M1 1H99V99H1z', .7, '#3b3222'); GIRO[0] = 0
     return f
-for _i in range(18): X[f'l{_i:02d}'] = (100, 100, _los(_i))
+for _i in range(18):
+    for _g in range(4): X[f'l{_i:02d}' + (f'_{_g}' if _g else '')] = (100, 100, _los(_i, _g))

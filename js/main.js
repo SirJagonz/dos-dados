@@ -190,7 +190,7 @@ function vistaJuego(j, modo) {
     // Último recurso para pantallas muy bajas: si algo no cabe, se reduce la letra de los mandos hasta que quepa.
     const encaja = () => { for (const k of [1, .92, .84, .76, .68]) { zona.style.setProperty('--k', k); if (zona.scrollHeight <= zona.clientHeight + 1) break; } };
     const pinta = () => { const st = sala.doc.auto[j.n]; if (!st || !zona.isConnected) return; nuevoPintado(); mod.render(zona, st, api); encaja(); };
-    pinta(); const ro = new ResizeObserver(encaja); ro.observe(zona); // también cuando el navegador enseña o esconde su barra
+    pinta(); let tam = zona.clientWidth + 'x' + zona.clientHeight; const ro = new ResizeObserver(() => { const t = zona.clientWidth + 'x' + zona.clientHeight; if (j.mesa && t !== tam) { tam = t; pinta(); } else encaja(); }); ro.observe(zona); // también cuando el navegador enseña o esconde su barra
     return { pinta: o => { if (!o || o.k !== 'm') pinta(); }, destruye: () => ro.disconnect() };
   }
   const m = montaMesa(cuerpo, { sala, juego: j });

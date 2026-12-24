@@ -3,7 +3,7 @@
 import { azar, clave, h, lamina, s } from '../util.js';
 import { siembra } from '../reglas/azar.js';
 import { letra } from '../mano.js';
-import { boton, fila, ico, marcador, pantalla, voz } from './comun.js';
+import { boton, cabida, fila, ico, marcador, pantalla, voz } from './comun.js';
 
 const NIVEL = ['Fácil', 'Normal', 'Difícil']; let reloj = null;
 
@@ -27,13 +27,14 @@ export function deMesa(def) {
       return !!st.p && !!motor.aplica(st.p, a, seat);
     },
     render(root, st, api) {
+      root.classList.add('demesa');
       const ui = api.ui, empieza = (maq, emp = azar(2)) => { for (const k of Object.keys(ui)) delete ui[k]; api.envia({ t: 'empieza', z: clave(8), emp, maq }, api.solo ? 0 : api.asiento); };
       if (!st.p) { inicio(root, def.n, api, empieza); return; }
       const p = st.p, act = activos(p), maq = api.solo ? st.maq : null, dos = api.solo && !maq, yo = maq ? 1 - maq.s : dos ? (act.length ? (act.includes(ui.fijo) ? ui.fijo : act[0]) : ui.quien ?? 0) : api.asiento, v = yo ?? 0;
       const nombre = i => (maq ? (i === maq.s ? 'Máquina' : 'Tú') : api.nombre(i));
       if (dos && def.oculto && p.gana == null && ui.quien !== yo && !(def.abierto && def.abierto(p))) { telon(root, def.n, nombre(yo), () => { ui.quien = yo; for (const k of ['sel', 'modo']) delete ui[k]; api.redibuja(); }); return; }
       if (dos) ui.quien = yo;
-      const x = { p, st, yo, v, o: 1 - v, dos, maq, ui, nombre, turno: act[0] ?? null, activos: act, mia: yo != null && act.includes(yo), redibuja: api.redibuja, ve: yo != null,
+      const x = { p, st, yo, v, o: 1 - v, dos, maq, ui, nombre, turno: act[0] ?? null, activos: act, mia: yo != null && act.includes(yo), redibuja: api.redibuja, ve: yo != null, caben: (alto, datos, base) => cabida(root, alto, datos, base),
         di: (i, tu, el) => (i === yo && !dos ? tu : el.replace('{n}', maq && i === maq.s ? 'La máquina' : nombre(i))),
         envia: (a, by) => { for (const k of ['sel', 'modo', 'prov']) delete ui[k]; api.envia(a, by ?? yo); },
         cab: (valores, o) => marcador({ asiento: maq ? yo : api.asiento, solo: dos, nombre }, valores, o),

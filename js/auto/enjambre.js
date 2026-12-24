@@ -1,7 +1,7 @@
 // 37 · Enjambre — insectos sin tablero alrededor de dos reinas.
 import { COL, h, pieza } from '../util.js';
 import { aro, lateAro, letra, pulsaAro, tinta } from '../mano.js';
-import { boton, ico, lienzo, pantalla, voz } from './comun.js';
+import { boton, estira, ico, lienzo, pantalla, voz } from './comun.js';
 import { deMesa } from './demesa.js';
 import * as M from '../reglas/enjambre.js';
 
@@ -10,9 +10,9 @@ const UN = { R: 'la Reina', E: 'un escarabajo', G: 'un grillo', A: 'una araña',
 export default deMesa({
   n: 37, motor: M, pausa: () => 650,
   pinta(root, x) {
-    const { p, v, o, ui, mia } = x, svg = lienzo('37', 344, 372, 'El jardín'), T = p.tab, sel = mia ? ui.sel : null, jug = mia ? M.jugadas(p, v) : [], u = p.ev;
+    const { p, v, o, ui, mia } = x, H = Math.min(x.caben(122), 528), svg = estira(lienzo('37', 344, 372, 'El jardín'), 372, H), T = p.tab, sel = mia ? ui.sel : null, jug = mia ? M.jugadas(p, v) : [], u = p.ev;
     const des = sel == null ? [] : typeof sel === 'string' ? jug.filter(a => a.t === 'entra' && a.b === sel).map(a => a.a) : jug.filter(a => a.t === 'mueve' && a.d === sel).map(a => a.a);
-    const ks = Object.keys(T).map(Number), pts = [...ks, ...des].map(pos); if (!pts.length) pts.push(pos(2080)); const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs) - 1.1, x1 = Math.max(...xs) + 1.1, y0 = Math.min(...ys) - 1.2, y1 = Math.max(...ys) + 1.2, R = Math.min(34, 340 / (x1 - x0), 366 / (y1 - y0)), P = k => { const [a, b] = pos(k); return [172 + (a - (x0 + x1) / 2) * R, 186 + (b - (y0 + y1) / 2) * R]; };
+    const ks = Object.keys(T).map(Number), pts = [...ks, ...des].map(pos); if (!pts.length) pts.push(pos(2080)); const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs) - 1.1, x1 = Math.max(...xs) + 1.1, y0 = Math.min(...ys) - 1.2, y1 = Math.max(...ys) + 1.2, R = Math.min(38, 340 / (x1 - x0), (H - 6) / (y1 - y0)), P = k => { const [a, b] = pos(k); return [172 + (a - (x0 + x1) / 2) * R, 186 + (b - (y0 + y1) / 2) * R]; };
     if (!ks.length && !des.length) svg.append(letra(172, 180, 'El jardín está vacío.', 20, { titulo: true, color: '#33502a' }), letra(172, 204, 'Coloca el primer insecto.', 16, { color: '#33502a' }));
     ks.sort((a, b) => T[a].length - T[b].length || a - b); for (const k of ks) { const [X, Y] = P(k), t = T[k]; t.forEach(([q, b], i) => svg.append(pieza('b' + b + q, X - i * R * .1, Y - i * R * .16, R / .55))); if (t.length > 1) svg.append(letra(X + R * .5, Y + R * .62, '×' + t.length, Math.max(11, R * .42), { titulo: true, halo: '#fffdf6' })); }
     if (u && u.a != null && sel == null) { const [X, Y] = P(u.a); svg.append(tinta(aro(X, Y, R * .92), 2.6, COL[u.s])); }

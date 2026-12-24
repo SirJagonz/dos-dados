@@ -645,30 +645,29 @@ def _(D):
     X, Y = O32 + .5 * Q32, O32 + 11.5 * Q32; D._rell(1, caja(X - Q32 / 2, Y - Q32 / 2, Q32, Q32), 'vino'); pon(D, 'trono', X, Y - 1, 29)
 
 # ================= 33 Máscaras: siete puentes sobre un canal
-@t('33', 344, 372, 80)
-def _(D):
-    D.f(caja(-4, -84, 352, 540), '#e2cba6', 0, tapa=False); D.a('M-4 -84H348V118H-4z', '#d99a7a', .55); D.a('M-4 150H348V276H-4z', '#c9b48e', .5)
+def f33(D, a=0, b=0):
+    D.f(caja(-4, -84, 352, 540 + b), '#e2cba6', 0, tapa=False); D.a(f'M-4 -84H348V{118 + a}H-4z', '#d99a7a', .55); D.a(f'M-4 {150 + a}H348V{276 + b}H-4z', '#c9b48e', .5)
     for i in range(7): # fachadas a los dos lados
-        x = 3 + i * 48.6; D.l(f'M{x} -84V112M{x} 158V272', .45, '#8a5a44'); [D.l(f'M{x + 12} {y}V{y - 14}q12-14 24 0V{y}z', .55, '#8a5a44') for y in (-22, -52)]
-    D.f('M-6 112Q60 106 172 111T350 109V160Q240 156 160 160T-6 158z', '#4f9aa8', 1.2); [D.l(f'M{x} {y}q6-4 12 0t12 0', .6, '#d8eef0') for x, y in ((6, 122), (60, 152), (104, 120), (160, 150), (206, 121), (254, 152), (300, 122), (316, 146))]
-    for i in range(7): pon(D, 'puente', 27.5 + i * 48.2, 137, 47)
-    D.f('M-6 274Q170 268 350 274V460H-6z', '#7d3a4a', 1.1); D.r('M-6 276H350V460H-6z', 45, 13, .35, color='#5a2433'); D.l('M-6 280Q170 274 350 280', .8, '#e2b04a')
+        x = 3 + i * 48.6; D.l(f'M{x} -84V{112 + a}M{x} {158 + a}V{272 + b}', .45, '#8a5a44'); [D.l(f'M{x + 12} {y}V{y - 14}q12-14 24 0V{y}z', .55, '#8a5a44') for y in (-22, -52)]
+    D.f(f'M-6 {112 + a}Q60 {106 + a} 172 {111 + a}T350 {109 + a}V{160 + a}Q240 {156 + a} 160 {160 + a}T-6 {158 + a}z', '#4f9aa8', 1.2); [D.l(f'M{x} {y + a}q6-4 12 0t12 0', .6, '#d8eef0') for x, y in ((6, 122), (60, 152), (104, 120), (160, 150), (206, 121), (254, 152), (300, 122), (316, 146))]
+    for i in range(7): pon(D, 'puente', 27.5 + i * 48.2, 137 + a, 47)
+    D.f(f'M-6 {274 + b}Q170 {268 + b} 350 {274 + b}V{460 + b}H-6z', '#7d3a4a', 1.1); D.r(f'M-6 {276 + b}H350V{460 + b}H-6z', 45, 13, .35, color='#5a2433'); D.l(f'M-6 {280 + b}Q170 {274 + b} 350 {280 + b}', .8, '#e2b04a')
+t('33', 344, 372, 80)(f33); t('33a', 344, 430, 80)(lambda D: f33(D, 24, 58))
 # ================= 34 La Corte del Bosque
-@t('34', 344, 372, 80)
-def _(D):
-    D.f(caja(-4, -84, 352, 540), '#6d8f58', 0, tapa=False); D.a(irregular(18, 28, 308, 200, 9, 7), '#c9d59a', 1); D.a(irregular(50, 56, 244, 146, 8, 6), '#dfe3b4', .9); r = random.Random(4)
+def f34(D, b=0):
+    D.f(caja(-4, -84, 352, 598), '#6d8f58', 0, tapa=False); D.a(irregular(18, 28, 308, 200 + b, 9, 7), '#c9d59a', 1); D.a(irregular(50, 56, 244, 146 + b, 8, 6), '#dfe3b4', .9); r = random.Random(4)
     for i in range(9): (pino if i % 2 else arbol)(D, -4 + i * 44, -18 + r.uniform(-10, 8), r.uniform(52, 72), ('bosque', 'verde', 'hoja')[i % 3], .9)
     for i in range(9): arbol(D, 14 + i * 42, 16 + r.uniform(-6, 4), r.uniform(34, 44), ('hoja', 'verde')[i % 2], .8, i)
     for y in (70, 122, 176): arbol(D, 4, y, 46, 'verde', .8, y); arbol(D, 340, y + 8, 46, 'hoja', .8, y + 1)
     for x, y in ((40, 196), (306, 206), (30, 214)): D.f(f'M{x - 3} {y}v-7h6v7z', 'crema', .6); D.f(f'M{x - 9} {y - 6}Q{x} {y - 20} {x + 9} {y - 6}z', 'rojo', .8); D.n(circ(x - 3, y - 10, 1), 0, '#fff'); D.n(circ(x + 3, y - 9, 1), 0, '#fff')
     [D.mata(r.uniform(30, 314), r.uniform(60, 215), 6, 3, .5, '#4d6b3a') for _ in range(16)]
-    D.f('M-6 226Q170 218 350 226V460H-6z', '#7c5636', 1.2); [D.l(f'M-6 {y}Q170 {y - 6} 350 {y}', .5, '#4a2f1c') for y in range(250, 460, 26)]; D.r('M-6 230H350V460H-6z', 3, 13, .3, largo=26, roto=.4, color='#4a2f1c')
+    D.f(f'M-6 {226 + b}Q170 {218 + b} 350 {226 + b}V518H-6z', '#7c5636', 1.2); [D.l(f'M-6 {y}Q170 {y - 6} 350 {y}', .5, '#4a2f1c') for y in range(250 + b, 518, 26)]; D.r(f'M-6 {230 + b}H350V518H-6z', 3, 13, .3, largo=26, roto=.4, color='#4a2f1c')
+t('34', 344, 372, 80)(f34); t('34a', 344, 430, 80)(lambda D: f34(D, 14))
 # ================= 35 Vidrieras: talleres, andamio y rosetón
 def panel35(f, c): return ('#4a78c8', '#eeb03c', '#cf4433', '#4f9a5a', '#8a62ae')[(c - f + 5) % 5]
-@t('35', 344, 344, 90)
-def _(D):
-    D.f(caja(-4, -94, 352, 532), '#b7ac9a', 0, tapa=False); r = random.Random(9)
-    for f, y in enumerate(range(-94, 440, 30)): D.l(f'M-4 {y}H348', .5, '#6f665a'); [D.l(f'M{x + (f % 2) * 29} {y}v30', .5, '#6f665a') for x in range(-4, 350, 58)]
+def f35(D, alto=False):
+    D.f(caja(-4, -94, 352, 620), '#b7ac9a', 0, tapa=False); r = random.Random(9)
+    for f, y in enumerate(range(-94, 528, 30)): D.l(f'M-4 {y}H348', .5, '#6f665a'); [D.l(f'M{x + (f % 2) * 29} {y}v30', .5, '#6f665a') for x in range(-4, 350, 58)]
     [D.a(f'M{a} -94L{a + 40} -94L{b + 50} 90L{b} 90z', c, .22) for a, b, c in ((20, 0, 'oro'), (130, 120, 'agua'), (240, 250, 'rosa'))]
     for i in range(5): x = 36 + 68 * i; D.a(circ(x + 2, 42, 32, 31), '#6f665a', .5); D.f(circ(x, 38, 31), '#e9dfc6', 1.2); D.l(circ(x, 38, 25), .5)
     D.f(irregular(4, 76, 336, 42, 2, 8), '#a8794c', 1.2); D.r(irregular(4, 76, 336, 42, 2, 8), 2, 8, .32, largo=30, roto=.4, color='#5a3a22')
@@ -679,12 +678,19 @@ def _(D):
         D.l(f'M168 {y + 14.5}h8m-4-4l5 4l-5 4', .8)
         for c in range(5): D.f(caja(181 + c * 31.6, y, 29, 29, 3), mezcla(panel35(f, c), '#f4ecd8', .62), .8)
     D.f(irregular(4, 299, 336, 38, 1.6, 7), '#8d8374', 1.1); [D.f(caja(66 + i * 38.6, 304, 34, 28, 3), '#cfc4ae', .7) for i in range(7)]; pon(D, 'rotos', 34, 318, 32)
+    if alto: # el rosetón del rival, en pequeño
+        D.f(irregular(4, 343, 336, 84, 1.6, 7), '#e4d9c0', 1.2)
+        for f in range(5):
+            y = 348.5 + f * 15
+            for k in range(f + 1): D.f(caja(176 - k * 15, y, 13.4, 13.4, 2), '#d0c3a5', .5)
+            for c in range(5): D.f(caja(204 + c * 15, y, 13.4, 13.4, 2), mezcla(panel35(f, c), '#e9dfc8', .66), .5)
+t('35', 344, 344, 90)(f35); t('35a', 344, 430, 80)(lambda D: f35(D, True))
 # ================= 36 La Comarca: mesa de mapas
 @t('36', 344, 372, 80)
 def _(D):
     D.f(caja(-4, -84, 352, 540), '#e6d3a4', 0, tapa=False); r = random.Random(3); [D.a(circ(r.uniform(0, 344), r.uniform(-70, 440), r.uniform(20, 60), r.uniform(14, 36)), '#d6bd86', .5) for _ in range(12)]
     [D.l(f'M{r.uniform(0, 300):.0f} {y}q14-16 28 0m-10-4q12-12 24 4', .45, '#a08a5a') for y in range(-60, 440, 46)]; [D.l(f'M{r.uniform(180, 320):.0f} {y}l5-12 5 12zm0 0v4', .45, '#a08a5a') for y in range(-40, 440, 52)]; [D.l(f'M{x} -84V456', .3, '#b89a68', .7) for x in range(24, 344, 60)]; [D.l(f'M-4 {y}H348', .3, '#b89a68', .7) for y in range(-60, 456, 60)]
-    D.l('M-4 -30Q60 20 40 120T120 260T90 456', 1.6, '#8eb8c4', .7); pon(D, 'roseta', 312, 428, 42)
+    D.l('M-4 -30Q60 20 40 120T120 260T90 456', 1.6, '#8eb8c4', .7); pon(D, 'roseta', 316, 344, 40)
 # ================= 37 Enjambre: el jardín
 @t('37', 344, 372, 80)
 def _(D):
@@ -703,19 +709,19 @@ def _(D):
         for c in range(5): D.f(irregular(12 + c * 64.4, 58 + f * 60.4, 62, 58, 1, 3, f * 5 + c), '#efe6d2' if (f + c) % 2 else '#ddd0b4', .9)
     [D.mata(x, y, 6, 3, .5, '#4d6b3a') for x, y in ((8, 120), (338, 180), (7, 260), (337, 320), (100, 365), (240, 366))]; D.f(nube(40, 440, 70, 20, 9, 5), '#fffdf6', .8); D.f(nube(310, 452, 60, 18, 9, 6), '#fffdf6', .8)
 # ================= 39 Siete Vidas: el callejón
-@t('39', 344, 372, 80)
-def _(D):
-    D.f(caja(-4, -84, 352, 540), '#8d6a62', 0, tapa=False)
-    for f, y in enumerate(range(-84, 262, 14)): D.l(f'M-4 {y}H348', .4, '#5d3f3c'); [D.l(f'M{x + (f % 2) * 15} {y}v14', .4, '#5d3f3c') for x in range(-4, 350, 30)]
-    D.a('M-4 -84H348V262H-4z', '#3a3a5c', .42); D.a('M172 -84L30 262H314z', '#f2dc8a', .22); D.f('M160 -84h24l8 14h-40z', 'carbon', .9); [D.f(caja(x, -70, 46, 54, 2), '#2f3b52', 1) for x in (30, 262)]; [D.l(f'M{x + 23} -70v54M{x} -43h46', .8) for x in (30, 262)]
-    D.f('M-6 258Q170 252 350 258V460H-6z', '#7a7478', 1.2); [D.l(d, .5, '#4a4745') for d in ('M-4 296Q170 288 348 296', 'M-4 342Q170 334 348 342', 'M-4 396Q170 388 348 396', 'M60 258L20 460', 'M170 256V460', 'M280 258L326 460')]; D.a(circ(260, 330, 60, 16), '#5f7f94', .5)
+def f39(D, b=0):
+    D.f(caja(-4, -84, 352, 598), '#8d6a62', 0, tapa=False)
+    for f, y in enumerate(range(-84, 262 + b, 14)): D.l(f'M-4 {y}H348', .4, '#5d3f3c'); [D.l(f'M{x + (f % 2) * 15} {y}v14', .4, '#5d3f3c') for x in range(-4, 350, 30)]
+    D.a(f'M-4 -84H348V{262 + b}H-4z', '#3a3a5c', .42); D.a(f'M172 -84L30 {262 + b}H314z', '#f2dc8a', .22); D.f('M160 -84h24l8 14h-40z', 'carbon', .9); [D.f(caja(x, -70, 46, 54, 2), '#2f3b52', 1) for x in (30, 262)]; [D.l(f'M{x + 23} -70v54M{x} -43h46', .8) for x in (30, 262)]
+    D.f(f'M-6 {258 + b}Q170 {252 + b} 350 {258 + b}V518H-6z', '#7a7478', 1.2); [D.l(d, .5, '#4a4745') for d in [f'M-4 {y + b}Q170 {y - 8 + b} 348 {y + b}' for y in (296, 342, 396, 440)] + [f'M60 {258 + b}L14 518', f'M170 {256 + b}V518', f'M280 {258 + b}L332 518']]; D.a(circ(260, 330 + b, 60, 16), '#5f7f94', .5)
+t('39', 344, 372, 80)(f39); t('39a', 344, 430, 80)(lambda D: f39(D, 34))
 # ================= 40 Pirotecnia: el cielo y la mecha de 35 casillas
-def paso40(i): f, c = divmod(i, 7); return 34 + 46 * (c if f % 2 == 0 else 6 - c), 336 - 66 * f
-@t('40', 344, 372, 80)
-def _(D):
-    D.f(caja(-4, -84, 352, 540), '#26304e', 0, tapa=False); D.a('M-4 180H348V460H-4z', '#51466e', .8); D.a('M-4 300H348V460H-4z', '#8a5668', .75); r = random.Random(8); [D.n(circ(r.uniform(4, 340), r.uniform(-80, 240), r.uniform(.5, 1.3)), 0, '#f7ecc8') for _ in range(110)]
+def paso40(i, base=336, paso=66): f, c = divmod(i, 7); return 34 + 46 * (c if f % 2 == 0 else 6 - c), base - paso * f
+def f40(D, z=0, base=336, paso=66, R0=17.5):
+    D.f(caja(-4, -84, 352, 598), '#26304e', 0, tapa=False); D.a(f'M-4 {180 + z}H348V518H-4z', '#51466e', .8); D.a(f'M-4 {300 + z}H348V518H-4z', '#8a5668', .75); r = random.Random(8); [D.n(circ(r.uniform(4, 340), r.uniform(-80, 240), r.uniform(.5, 1.3)), 0, '#f7ecc8') for _ in range(110)]
     for x, y, c, R in ((60, -30, '#e8604a', 34), (270, -44, '#f2c84b', 38), (172, 10, '#8ec3cf', 26)): [D.l(f'M{x + R * .3 * math.cos(a)} {y + R * .3 * math.sin(a)}L{x + R * math.cos(a)} {y + R * math.sin(a)}', 1, c) for a in [i * 6.283 / 14 for i in range(14)]]
     x = -10
-    for i in range(12): w = r.uniform(24, 40); hh = r.uniform(26, 70); D.n(caja(x, 372 - hh * .35, w, 100 + hh), .6, '#1f2238'); D.n(f'M{x - 2} {373 - hh * .35}l{w / 2 + 2} -12l{w / 2 + 2} 12z', .4, '#1f2238'); [D._rell(2, caja(x + 5 + q * 10, 386 - hh * .35 + b * 16, 5, 7), '#f2c84b') for q in range(int(w / 12)) for b in range(3) if r.random() < .55]; x += w
-    p = [paso40(i) for i in range(35)]; d = suave(p, False); D.l(d, 3.4); D.l(d, 2, '#c9a27a')
-    for i, (a, b) in enumerate(p): D.f(circ(a, b, 17.5), '#5a4a78' if i > 3 and i % 5 == 0 else '#3b4568', 1, linea='#11131f')
+    for i in range(12): w = r.uniform(24, 40); hh = r.uniform(26, 70); D.n(caja(x, 372 + z - hh * .35, w, 100 + hh), .6, '#1f2238'); D.n(f'M{x - 2} {373 + z - hh * .35}l{w / 2 + 2} -12l{w / 2 + 2} 12z', .4, '#1f2238'); [D._rell(2, caja(x + 5 + q * 10, 386 + z - hh * .35 + b * 16, 5, 7), '#f2c84b') for q in range(int(w / 12)) for b in range(3) if r.random() < .55]; x += w
+    p = [paso40(i, base, paso) for i in range(35)]; d = suave(p, False); D.l(d, 3.4); D.l(d, 2, '#c9a27a')
+    for i, (a, b_) in enumerate(p): D.f(circ(a, b_, R0), '#5a4a78' if i > 3 and i % 5 == 0 else '#3b4568', 1, linea='#11131f')
+t('40', 344, 372, 80)(f40); t('40a', 344, 430, 80)(lambda D: f40(D, 58, 394, 80, 20))
