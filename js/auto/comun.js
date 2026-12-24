@@ -25,7 +25,7 @@ export function necesitaRival(api) {
 }
 // svg con su fondo dibujado. Algunos fondos siguen «ex» unidades por arriba y por abajo: en un móvil alto se ve
 // más dibujo y en uno bajo se recorta, sin mover el tablero.
-const EX = { '05': 70, '13': 120, '18': 52, '19': 92, '22': 130, '25': 100, '29': 115 };
+const EX = { '05': 70, '13': 120, '18': 52, '19': 92, '22': 130, '25': 100, '29': 115, '33': 80, '34': 80, '35': 90, '36': 80, '37': 80, '38': 80, '39': 80, '40': 80 };
 export function lienzo(fondo, w, hh, etiqueta, clase = '') {
   const e = s('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'tablero ' + clase, role: 'img', 'aria-label': etiqueta, preserveAspectRatio: 'xMidYMid meet' });
   const ex = fondo ? EX[fondo] ?? (fondo.startsWith('30-') ? 66 : 0) : 0; if (fondo) e.append(lamina('t/' + fondo, 0, -ex, w, hh + 2 * ex)); return e;

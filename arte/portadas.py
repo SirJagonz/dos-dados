@@ -125,3 +125,51 @@ def _31(D):
 @p
 def _32(D):
     cielo(D, '#8d5a66', '#6f4450', 50); [D.f(f'M{x} -4h26v176h-26z', '#c9a7a0', 1) for x in (18, 276)]; D.f('M84 -4H236V40Q160 70 84 40z', 'vino', 1.1); D.l('M84 30Q160 60 236 30M110 -4V44M210 -4V44', .7, '#e0b050'); D.f('M-4 168H324V226H-4z', '#f3e6cc', 1.2); [D.a(f'M{160 + (x - 160) * .6} 168h{24}L{160 + (x + 40 - 160) * 1.06} 226H{160 + (x - 160) * 1.06}z', '#c9a27a', .9) for x in range(-40, 360, 80)]; pon(D, 'trono', 228, 118, 128); pon(D, 'dama', 108, 112, 142); pon(D, 'columna', 32, 178, 40) if 0 else None; pon(D, 'gato', 170, 186, 44)
+import cartas as KA
+def carta(D, k, x, y, w, rot=0):
+    """Una carta de cartas.py puesta sobre la mesa."""
+    W, H, f = KA.X[k]
+    with D.en(x, y, w / W, rot):
+        with D.en(-W / 2, -H / 2): D.a(caja(3, 4, W, H, 6), '#2b2320', .45); D.f(caja(0, 0, W, H, 7), 'papel', 0)
+        with D.en(-W / 2, -H / 2):
+            with D.clip(caja(0, 0, W, H, 7)): f(D)
+            D.l(caja(0, 0, W, H, 7), 1.4)
+@p
+def _33(D):
+    cielo(D, '#e9b98a', '#d98a70', 90); D.f(circ(250, 60, 26), '#fbe6a8', .9); [D.f(f'M{x} 150V{y}h{w}V150z', c, 1) for x, y, w, c in ((-6, 60, 54, '#c4705a'), (48, 84, 40, '#e0b67e'), (88, 70, 34, '#b8604e'), (232, 86, 38, '#d99a6a'), (270, 64, 60, '#b8604e'))]; [D.n(f'M{x} {y}v-14q6-9 12 0v14z', .3) for x, y in ((8, 96), (28, 96), (8, 130), (28, 130), (60, 120), (98, 104), (98, 136), (244, 118), (282, 100), (304, 100), (282, 134), (304, 134))]; D.f('M150 150V40h20v110z', '#c9835a', 1); D.f('M146 42L160 6L174 42z', 'verde', 1)
+    D.a('M-4 148H324V226H-4z', '#4f9aa8', 1); D.l('M-4 148H324', 1); [D.l(f'M{x} {y}q8-5 16 0t16 0', .8, '#d8eef0') for x, y in ((8, 164), (250, 160), (280, 200), (20, 208))]; pon(D, 'puente', 160, 146, 120); carta(D, 'm3', 74, 152, 74, -13); carta(D, 'm_comodin', 160, 160, 78, 2); carta(D, 'm2', 246, 152, 74, 13)
+@p
+def _34(D):
+    cielo(D, '#7da06a', '#c9d9a8', 90); [pino(D, x, y, h, c, .9) for x, y, h, c in ((16, 130, 116, 'bosque'), (52, 120, 88, 'verde'), (304, 132, 120, 'bosque'), (268, 120, 90, 'verde'), (100, 110, 60, 'verde'), (224, 110, 60, 'bosque'))]; suelo(D, 128, '#5f8450'); [carta(D, k, x, y, 74, a) for k, x, y, a in (('b07', 52, 132, -20), ('b13', 104, 116, -9), ('b26', 268, 132, 20), ('b08', 216, 116, 9), ('b19', 160, 112, 0))]
+@p
+def _35(D):
+    cielo(D, '#4b4660'); D.f('M36 226V96Q160 -70 284 96V226z', '#8d8374', 1.5); D.f(circ(160, 104, 88), '#3a3644', 1.4)
+    for i in range(12):
+        a, b = math.radians(i * 30 - 105), math.radians(i * 30 - 75); P = lambda r, t: (160 + r * math.cos(t), 104 + r * math.sin(t)); D.f(poli([P(40, a + .06), P(82, a + .03), P(86, (a + b) / 2), P(82, b - .03), P(40, b - .06)]), ('#4a78c8', '#eeb03c', '#cf4433', '#4f9a5a', '#8a62ae')[i % 5], 1.3); D.f(circ(*P(64, (a + b) / 2), 7), 'crema', .8)
+    D.f(circ(160, 104, 34), '#f2c84b', 1.3); D.f(estrella(160, 104, 28, 13, 8), '#e2803a', 1); D.f(circ(160, 104, 9), 'papel', .9); [D.a(f'M160 104L{x} 226H{x + 50}z', c, .25) for x, c in ((20, 'oro'), (120, 'rosa'), (230, 'agua'))]; [pon(D, f'vidrio{i}', x, y, 40, a) for i, x, y, a in ((0, 34, 190, -12), (1, 78, 204, 8), (2, 246, 204, -8), (4, 290, 188, 12))]; pon(D, 'martillo', 162, 200, 42, 20)
+@p
+def _36(D):
+    cielo(D, '#cfe2dc', '#f3dcae', 50); D.f('M-4 60Q60 20 120 52T240 44T324 60V226H-4z', '#8fae6c', 1); [carta(D, k, x, y, 88, a) for k, x, y, a in (('l12', 28, 78, 0), ('l11', 116, 78, 0), ('l14', 204, 78, 0), ('l13', 292, 78, 0), ('l15', 28, 166, 0), ('l00', 116, 166, 0), ('l16', 204, 166, 180), ('l16', 292, 166, 90))]; pon(D, 'aldeano0', 158, 186, 56); pon(D, 'aldeano1', 250, 74, 56)
+@p
+def _37(D):
+    cielo(D, '#8fb06c'); r = random.Random(5); [D.mata(r.uniform(0, 320), r.uniform(10, 220), 10, 4, .7, '#476b38') for _ in range(40)]
+    R = 41; [pon(D, n, 160 + R * 1.72 * (q + z / 2), 110 + R * 1.5 * z, R * 1.76) for n, q, z in (('bR0', 0, 0), ('bH1', 1, 0), ('bG0', -1, 0), ('bE1', 0, -1), ('bA0', 1, -1), ('bP1', -1, 1), ('bH0', 0, 1), ('bA1', 2, -1), ('bG1', -2, 1), ('bE0', 1, 1), ('bP0', -1, -1))]
+@p
+def _38(D):
+    cielo(D, '#7fa9c8', '#cfe2e6', 120); [D.f(nube(x, y, a, b, 9, x), '#fffdf6', .8) for x, y, a, b in ((50, 40, 54, 18), (280, 30, 60, 20), (300, 110, 40, 14), (20, 120, 40, 14))]; D.f('M-4 178Q80 160 160 170T324 176V226H-4z', '#93b070', 1.2)
+    def torre(x, y, n, k, cup=False):
+        for i in range(n): pon(D, f'piso{i + 1}', x, y - i * k * .2, k)
+        return y - n * k * .2
+    torre(60, 160, 2, 100); pon(D, 'mago1', 60, 118, 76); torre(262, 162, 1, 104); torre(160, 156, 3, 128); pon(D, 'cupula', 262, 152, 84); pon(D, 'mago0', 160, 82, 84)
+@p
+def _39(D):
+    KA.fondo(D, 4) if 0 else None; cielo(D, '#3a4a70', '#2f3b60', 60); estrellas(D, None, 60, 5); D.f(circ(262, 46, 28), '#f6e7b0', 1); D.f('M-4 226V130L50 96L104 132V226z', '#7a4a4a', 1.2); D.f('M220 226V134L272 104L326 136V226z', '#6a4458', 1.2); D.f('M96 226V150H232V226z', '#8d5a52', 1.2); [D.l(f'M{a} {y}h{w}', .5) for a, w in ((2, 98), (224, 98), (98, 132)) for y in (164, 180, 196, 212)]
+    def gt(k, x, y, w): KA.cabeza(D, x, y, w, *k)
+    KA.busto(D, 160, 118, 1.7, '#f4ead2', 'vino', 62); gt(('#f4ead2', '', 'agua'), 160, 108, 1.7); D.f('M126 70L120 38L140 54L160 30L180 54L200 38L194 70Q160 58 126 70z', 'oro', 1.3); D.f(circ(160, 52, 4), 'rojo', .8); KA.busto(D, 70, 146, 1.25, 'plomo', 'carbon', 66); gt(('plomo', 'r', 'oro', 'm'), 70, 140, 1.3); D.n('M73 126Q90 121 100 130Q99 144 86 146Q74 142 73 126z'); D.l('M38 116Q70 112 108 138', 1.6); KA.busto(D, 252, 148, 1.25, '#e8a45a', 'azul', 66); gt(('#e8a45a', 'rb', 'menta', 'g'), 252, 142, 1.3); D.f('M224 116Q228 92 252 92Q276 92 280 116Q252 124 224 116z', 'papel', 1.1); D.f('M221 114Q252 124 283 114V121Q252 131 221 121z', 'azul', .9); pon(D, 'pescado', 160, 198, 62)
+@p
+def _40(D):
+    cielo(D, '#26304e', '#26304e', 60); D.a('M0 120H320V220H0z', '#6a4a6e', .8); estrellas(D, None, 70, 9)
+    for x, y, c, c2, R in ((74, 62, '#e8604a', '#f7c9a0', 52), (250, 56, '#f2c84b', '#fff0b0', 56), (164, 40, '#6fb7d8', '#d8f0fa', 38)): [D.l(f'M{x + R * .25 * math.cos(a)} {y + R * .25 * math.sin(a)}Q{x + R * .7 * math.cos(a)} {y + R * .6 * math.sin(a)} {x + R * math.cos(a)} {y + R * math.sin(a) + 5}', 1.5, c if i % 2 else c2) for i, a in enumerate([i * 6.283 / 20 for i in range(20)])]; [D.f(circ(x + R * 1.08 * math.cos(a), y + R * 1.08 * math.sin(a) + 6, 2.4), c2, .4) for a in [i * 6.283 / 10 for i in range(10)]]
+    x = -6; r = random.Random(3)
+    for i in range(12): w = r.uniform(22, 36); hh = r.uniform(16, 42); D.n(caja(x, 196 - hh * .5, w, 60), .6, '#1f2238'); D.n(f'M{x - 2} {197 - hh * .5}l{w / 2 + 2} -11l{w / 2 + 2} 11z', .4, '#1f2238'); D._rell(2, caja(x + 7, 208 - hh * .5, 5, 7), '#f2c84b'); x += w
+    pon(D, 'cohete1', 96, 156, 104, -14); pon(D, 'cohete0', 230, 154, 104, 14); pon(D, 'bolsa', 163, 172, 88); [pon(D, f'polvo{i}', x, y, 28) for i, x, y in ((2, 142, 122), (3, 172, 112), (5, 196, 132))]

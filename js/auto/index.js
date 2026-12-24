@@ -31,4 +31,13 @@ import bloqueo from './bloqueo.js';
 import faro from './faro.js';
 import diana from './diana.js';
 import dama from './dama.js';
-export const AUTO = { 1: cripta, 2: reinos, 3: deriva, 4: polvora, 5: villa, 6: ceniza, 7: golpe, 8: aquelarre, 9: railes, 10: cercado, 11: thot, 12: bola, 13: farol, 14: circo, 15: sima, 16: amanecer, 17: parque, 18: neon, 19: templo, 20: landnam, 21: sonar, 22: hoyo, 23: caravana, 24: gira, 25: puente, 26: ur, 27: dedalo, 28: ochomil, 29: bloqueo, 30: faro, 31: diana, 32: dama };
+import mascaras from './mascaras.js';
+import corte from './corte.js';
+import vidrieras from './vidrieras.js';
+import comarca from './comarca.js';
+import enjambre from './enjambre.js';
+import torres from './torres.js';
+import gatos from './gatos.js';
+import pirotecnia from './pirotecnia.js';
+export const AUTO = { 1: cripta, 2: reinos, 3: deriva, 4: polvora, 5: villa, 6: ceniza, 7: golpe, 8: aquelarre, 9: railes, 10: cercado, 11: thot, 12: bola, 13: farol, 14: circo, 15: sima, 16: amanecer, 17: parque, 18: neon, 19: templo, 20: landnam, 21: sonar, 22: hoyo, 23: caravana, 24: gira, 25: puente, 26: ur, 27: dedalo, 28: ochomil, 29: bloqueo, 30: faro, 31: diana, 32: dama,
+  33: mascaras, 34: corte, 35: vidrieras, 36: comarca, 37: enjambre, 38: torres, 39: gatos, 40: pirotecnia };

@@ -478,5 +478,117 @@
   "base": "Juego de Wythoff",
   "auto": true,
   "solohoja": true
+ },
+ {
+  "n": 33,
+  "titulo": "Máscaras",
+  "genero": "Venecia",
+  "lema": "Siete puentes, tres cartas en cada uno y la duda de si el rival tiene la que te falta.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Cartas",
+   "15 min"
+  ],
+  "base": "Schotten Totten y Battle Line, de Reiner Knizia",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 34,
+  "titulo": "La Corte del Bosque",
+  "genero": "Fábula",
+  "lema": "Promete cuántas bazas vas a ganar. Ni una más, ni una menos.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Cartas",
+   "20 min"
+  ],
+  "base": "The Fox in the Forest y los juegos de bazas con promesa",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 35,
+  "titulo": "Vidrieras",
+  "genero": "Catedral gótica",
+  "lema": "Coge vidrios de los talleres y monta el rosetón mientras da el sol.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Losetas",
+   "20 min"
+  ],
+  "base": "Azul, de Michael Kiesling",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 36,
+  "titulo": "La Comarca",
+  "genero": "Campiña",
+  "lema": "Villas, caminos y ermitas en un mapa que dibujáis entre los dos.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Losetas",
+   "20 min"
+  ],
+  "base": "Carcassonne, de Klaus-Jürgen Wrede",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 37,
+  "titulo": "Enjambre",
+  "genero": "Jardín",
+  "lema": "Insectos sin tablero, cada uno con su manera de moverse. Rodea a la reina rival.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Estrategia",
+   "20 min"
+  ],
+  "base": "Hive, de John Yianni",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 38,
+  "titulo": "Torres de Marfil",
+  "genero": "Magos",
+  "lema": "Construye, sube y llega al tercer piso antes que el otro mago.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Estrategia",
+   "10 min"
+  ],
+  "base": "Santorini, de Gordon Hamilton",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 39,
+  "titulo": "Siete Vidas",
+  "genero": "Callejón",
+  "lema": "Dos bandas de gatos, un callejón y un mazo que mejora con cada compra.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Mazo",
+   "20 min"
+  ],
+  "base": "Star Realms, de Rob Dougherty y Darwin Kastle",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 40,
+  "titulo": "Pirotecnia",
+  "genero": "Fiesta mayor",
+  "lema": "Mete la mano en la bolsa una vez más. ¿Qué puede salir mal?",
+  "chips": [
+   "1 o 2 jugadores",
+   "Bolsa",
+   "20 min"
+  ],
+  "base": "Los charlatanes de Belcastel, de Wolfgang Warsch",
+  "auto": true,
+  "mesa": true
  }
 ]
