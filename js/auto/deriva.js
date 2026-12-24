@@ -1,6 +1,7 @@
 // 03 · Deriva — seis módulos, dos dados y cada vez menos oxígeno.
-import { h, dado, caraDado } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, caraDado, dado, h, ico, pieza } from '../util.js';
+import { lateCaja, letra, mancha, pulsa } from '../mano.js';
+import { boton, fila, habla, lienzo, pantalla, tira, tirar, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 export const MOD = { 1: ['Puente', '+1 de Rumbo (máx. 3)'], 2: ['Escudos', '+2 Escudos (máx. 3)'], 3: ['Reactor', '+3 de Energía (máx. 6)'], 4: ['Soporte vital', '+3 de O₂ (máx. 10)'], 5: ['Taller', 'Repara 2 daños'], 6: ['Motor de salto', 'Toda tu Energía pasa a Salto'] };
@@ -23,7 +24,7 @@ function cierra(j) { // impacto pendiente y gasto de aire
 const def = {
   n: 3,
   init: () => ({ o2: 8, e: 0, esc: 0, rumbo: 2, salto: 0, dan: [0, 0, 0, 0, 0, 0, 0], d: null, volt: false, fase: 'tira', rep: 0, pend: null, msg: 'La tormenta de iones amaina un instante.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? `Escapa · ${puntos(j)}` : 'Sin aire') : `Salto ${j.salto}/9 · O₂ ${j.o2}`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? `Escapa · ${puntos(j)}` : 'Sin aire') : `salto ${j.salto}/9 · O₂ ${j.o2}`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'tira') { if (j.fase !== 'tira' || !Array.isArray(a.d) || a.d.length !== 2 || !a.d.every(d6)) return false; j.d = a.d; j.fase = 'reparte'; j.msg = ''; return true; }
@@ -56,26 +57,28 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const med = (t, v, max) => h('div', { class: 'dato' }, h('small', {}, t), h('b', {}, `${v}/${max}`));
-    const partes = [h('div', { class: 'panel' }, med('O₂', j.o2, 10), med('Energía', j.e, 6), med('Escudos', j.esc, 3), med('Rumbo', j.rumbo, 3), med('Salto', j.salto, 9)),
-      h('div', { class: 'modulos' }, [1, 2, 3, 4, 5, 6].map(m => {
-        const rep = j.fase === 'repara' && j.dan[m] > 0 && !ctx.lectura;
-        return h(rep ? 'button' : 'div', { class: 'modulo' + (j.dan[m] >= 2 ? ' roto' : '') + (rep ? ' toca' : ''), type: rep ? 'button' : null, onclick: rep ? () => ctx.envia({ t: 'repara', m }) : null },
-          caraDado(m, 26), h('b', {}, MOD[m][0]), h('small', {}, MOD[m][1]), h('span', { class: 'danos' }, 'Daños: ' + '■'.repeat(j.dan[m]) + '□'.repeat(2 - j.dan[m])));
-      }))];
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      if (j.fase === 'tira') partes.push(boton('Tirar 2 dados', () => ctx.envia({ t: 'tira', d: [dado(), dado()] }), 'primario'));
-      else if (j.fase === 'reparte') {
-        const calma = j.d[0] === j.d[1];
-        partes.push(h('div', { class: 'tirada' }, caraDado(j.d[0], 42), caraDado(j.d[1], 42), h('b', {}, calma ? 'Dobles: calma' : 'Uno es la Orden, el otro el Impacto')));
-        if (calma) partes.push(boton(`Orden a ${MOD[j.d[0]][0]}`, () => ctx.envia({ t: 'reparte', o: 0 }), 'primario'));
-        else partes.push(h('div', { class: 'fila' }, [0, 1].map(i => boton(`Orden: ${MOD[j.d[i]][0]} · Impacto: ${MOD[j.d[1 - i]][0]}`, () => ctx.envia({ t: 'reparte', o: i }), 'primario'))));
-        if (!j.volt && j.rumbo > 0) partes.push(h('div', { class: 'fila' }, [0, 1].map(i => boton(`Rumbo: voltear el ${j.d[i]} a ${7 - j.d[i]}`, () => ctx.envia({ t: 'voltea', i })))));
-      } else partes.push(aviso(`Taller: toca un módulo dañado para reparar (${j.rep} ${j.rep > 1 ? 'reparaciones' : 'reparación'}).`), boton('No reparar más', () => ctx.envia({ t: 'repara', m: null })));
+    const datos = tira([['oxigeno', `${j.o2}/10`, 'O₂', { alerta: j.o2 <= 3 }], ['reactor', `${j.e}/6`, 'Energía'], ['campo_fuerza', `${j.esc}/3`, 'Escudos'], ['rumbo', `${j.rumbo}/3`, 'Rumbo'], ['motor', `${j.salto}/9`, 'Salto']]);
+    const SITIO = { 6: [0, 0], 5: [0, 1], 3: [1, 0], 4: [1, 1], 2: [2, 0], 1: [2, 1] }, CORTO = { 1: '+1 Rumbo', 2: '+2 Escudos', 3: '+3 Energía', 4: '+3 de O₂', 5: 'repara 2', 6: 'Energía → Salto' };
+    const svg = lienzo('03', 344, 344, 'La nave y sus seis módulos'), rep = j.fase === 'repara' && !ctx.lectura, orden = j.fase === 'reparte' && !ctx.lectura;
+    for (const m of [1, 2, 3, 4, 5, 6]) {
+      const [c, f] = SITIO[m], x = 34 + c * 94, y = 47 + f * 125, w = c === 2 ? 78 : 88, cx = x + 42, d = caraDado(m, 21);
+      d.setAttribute('x', x + 3); d.setAttribute('y', y + 4 + (c === 2 && f ? 0 : 0)); svg.append(d, letra(cx, y + 91, MOD[m][0], MOD[m][0].length > 11 ? 14.5 : 16.5, { titulo: true }), letra(cx, y + 106, CORTO[m], 12.5));
+      if (j.dan[m] >= 2) svg.append(mancha(x, y, w, 117, '#1e1a18', .42), pieza('grieta', cx, y + 44, 86)); else if (j.dan[m] === 1) svg.append(pieza('grieta', cx + 26, y + 24, 40));
+      const oi = orden ? j.d.indexOf(m) : -1;
+      if (oi >= 0) svg.append(lateCaja(x + 2, y + 2, w - 4, 114, COL[0], 3), pulsa(x, y, w, 119, () => ctx.envia({ t: 'reparte', o: oi })));
+      if (rep && j.dan[m] > 0) svg.append(lateCaja(x + 2, y + 2, w - 4, 114, '#3f8f4f', 3), pulsa(x, y, w, 119, () => ctx.envia({ t: 'repara', m })));
     }
-    root.replaceChildren(...partes);
+    const abajo = [];
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(voz(j.msg, '', 'fin'), ctx.otra());
+    else if (j.fase === 'tira') abajo.push(voz(j.msg), tirar(2, () => ctx.envia({ t: 'tira', d: [dado(), dado()] })));
+    else if (j.fase === 'reparte') {
+      const calma = j.d[0] === j.d[1];
+      abajo.push(habla(j.d, '', calma ? 'Dobles: calma. Da la orden sin miedo al impacto.' : 'Un dado da la Orden; el otro es el Impacto.'),
+        fila(calma ? boton(`Orden: ${MOD[j.d[0]][0]}`, () => ctx.envia({ t: 'reparte', o: 0 }), 'primario') : [0, 1].map(i => boton([h('span', {}, `Orden: ${MOD[j.d[i]][0]}`), h('small', {}, `impacto en ${MOD[j.d[1 - i]][0]}`)], () => ctx.envia({ t: 'reparte', o: i }), 'primario col'))),
+        !j.volt && j.rumbo > 0 ? fila([0, 1].map(i => boton([ico('rumbo', 24), `el ${j.d[i]} pasa a ${7 - j.d[i]}`], () => ctx.envia({ t: 'voltea', i }), 'mini'))) : null);
+    } else abajo.push(voz(j.msg, `Toca un módulo dañado: ${j.rep} ${j.rep > 1 ? 'reparaciones' : 'reparación'}.`), boton('No reparar más', () => ctx.envia({ t: 'repara', m: null })));
+    pantalla(root, { datos, tablero: svg, abajo, alto: 142, cartel: j.fase === 'fin' ? (j.gana ? '¡Saltas!' : 'Sin aire') : null });
   }
 };
 export default paralelo(def);

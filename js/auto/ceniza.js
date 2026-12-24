@@ -1,6 +1,7 @@
 // 06 · Carretera de Ceniza — carrera de 60 casillas: duelo de dos pilotos o en solitario contra la Horda.
-import { h, s, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton } from './comun.js';
+import { dado, h, ico, pieza } from '../util.js';
+import { letra, mancha } from '../mano.js';
+import { boton, eleccion, fila, habla, lienzo, marcador, otra, pantalla, tira, tirar, voz } from './comun.js';
 
 export const CURVAS = { 9: 3, 16: 2, 23: 4, 30: 3, 37: 2, 45: 3, 53: 2 }, BIDON = [4, 13, 20, 27, 39, 49], MINA = [11, 25, 34, 47, 57], TALLER = 32, ATAJO = { 18: 21, 41: 44 };
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
@@ -52,38 +53,26 @@ export default {
     return false;
   },
   render(root, st, api) {
-    if (!st.modo) {
-      root.replaceChildren(aviso('¿Cómo corréis?'), h('div', { class: 'fila' },
-        boton('Duelo de dos pilotos', () => api.envia({ t: 'modo', m: 'duelo' }, api.asiento ?? 0), 'primario'), boton('En solitario contra la Horda', () => api.envia({ t: 'modo', m: 'horda' }, api.asiento ?? 0))));
-      return;
+    const yo = api.asiento ?? 0;
+    if (!st.modo) { eleccion(root, 6, '¿Cómo corréis?', [['Duelo de dos pilotos', () => api.envia({ t: 'modo', m: 'duelo' }, yo)], ['A solas contra la Horda', () => api.envia({ t: 'modo', m: 'horda' }, yo)]]); return; }
+    const C = 33.6, svg = lienzo('06', 344, 340, 'Carretera de sesenta casillas en zigzag'), t = st.turno;
+    const xy = p => { const i = p - 1, f = Math.floor(i / 10), c = f % 2 ? 9 - (i % 10) : i % 10; return [4 + c * C, 36 + f * 50, f % 2]; };
+    for (let p = 1; p <= 60; p++) {
+      const [x, y] = xy(p); if (st.modo === 'horda' && p <= st.horda) svg.append(mancha(x, y, C, 46, '#1e1a18', .55));
+      svg.append(letra(x + 5, y + 11, p, 10, { ancla: 'start', color: '#fffdf6' })); if (CURVAS[p]) svg.append(letra(x + C / 2, y + 36, CURVAS[p], 19, { titulo: true })); if (ATAJO[p]) svg.append(letra(x + C / 2 + (p === 18 ? 2 : -3), y + 31, ATAJO[p], 11.5, { color: '#fffdf6' })); if (p === TALLER) svg.append(letra(x + C - 6, y + 42, '+2', 12, { color: '#fffdf6' }));
     }
-    const C = 34, svg = s('svg', { viewBox: `0 0 ${10 * C + 8} ${7 * C + 8}`, class: 'tablero', role: 'img', 'aria-label': 'Carretera de sesenta casillas en zigzag' });
-    const xy = k => { const i = k - 1, r = Math.floor(i / 10), c = r % 2 ? 9 - (i % 10) : i % 10; return [4 + c * C, 4 + (r + 1) * C]; };
-    svg.append(s('text', { x: 6, y: 22, 'font-size': 13, 'font-weight': 700 }, 'SALIDA →'), s('text', { x: 10 * C, y: 22, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'end' }, 'La casilla 60 es el Refugio'));
-    for (let k = 1; k <= 60; k++) {
-      const [x, y] = xy(k), cur = CURVAS[k], esp = cur ? 'curva' : BIDON.includes(k) ? 'bidon' : MINA.includes(k) ? 'mina' : k === TALLER ? 'taller' : ATAJO[k] ? 'atajo' : '';
-      svg.append(s('rect', { x, y, width: C, height: C, fill: st.modo === 'horda' && k <= st.horda ? '#bbb' : esp === 'curva' ? '#111' : '#fff', stroke: '#111', 'stroke-width': 1.2 }));
-      const txt = esp === 'curva' ? '≤' + cur : esp === 'bidon' ? '+G' : esp === 'mina' ? '✹' : esp === 'taller' ? '+2' : esp === 'atajo' ? '»' + ATAJO[k] : '';
-      svg.append(s('text', { x: x + 3, y: y + 10, 'font-size': 8.5, fill: esp === 'curva' ? '#fff' : '#555' }, String(k)));
-      if (txt) svg.append(s('text', { x: x + C / 2, y: y + C / 2 + 8, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: esp === 'curva' ? '#fff' : '#111' }, txt));
-    }
-    const jug = st.modo === 'duelo' ? [0, 1] : [st.piloto ?? 0];
-    jug.forEach(i => { const p = Math.min(st.pos[i], 60); if (p < 1) return; const [x, y] = xy(p), dx = st.modo === 'duelo' && st.pos[0] === st.pos[1] ? (i ? 8 : -8) : 0; svg.append(s('circle', { cx: x + C / 2 + dx, cy: y + C / 2, r: 9, fill: COL[i], stroke: '#fff', 'stroke-width': 2.5 })); });
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const partes = [st.modo === 'duelo' ? marcador(api, [0, 1].map(i => `casilla ${Math.min(st.pos[i], 60)}`)) : null,
-      h('div', { class: 'panel' }, ...jug.flatMap(i => [h('div', { class: 'dato', style: { borderColor: COL[i] } }, h('small', {}, 'Chasis'), h('b', {}, `${Math.max(0, st.ch[i])}/6`)), h('div', { class: 'dato', style: { borderColor: COL[i] } }, h('small', {}, 'Gasolina'), h('b', {}, `${st.gas[i]}/4`))]),
-        st.modo === 'horda' ? h('div', { class: 'dato' }, h('small', {}, 'Horda'), h('b', {}, String(st.horda))) : null),
-      svg, h('p', { class: 'nota' }, '≤N paso estrecho (más rápido, derrapas) · +G bidón · ✹ mina · +2 taller · » atajo')];
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fin) partes.push(aviso(st.gana === -2 ? 'Fin del viaje.' : st.gana === -1 ? 'Empate.' : st.modo === 'duelo' ? `${n(st.gana)} gana la carrera.` : 'Has cruzado el Yermo.', 'fin'), boton('Otra carrera', () => api.envia({ t: 'otra' }, api.asiento ?? 0), 'primario'));
-    else if (!api.puedo(st.turno)) partes.push(aviso(`Turno de ${n(st.turno)}.`));
-    else if (!st.d) partes.push(boton('Tirar 2 dados', () => api.envia({ t: 'tira', d: [dado(), dado()] }, st.turno), 'primario'));
+    const jug = st.modo === 'duelo' ? [0, 1] : [st.piloto ?? 0], juntos = st.pos[0] === st.pos[1];
+    if (st.modo === 'horda') { const [x, y, r] = st.horda > 0 ? xy(Math.min(st.horda, 60)) : [-4, -6, 0]; svg.append(pieza('horda', x + C / 2, y + 24, 42, { voltea: !!r })); }
+    [...jug].sort((a, b) => (a === t) - (b === t)).forEach(i => { const p = Math.min(st.pos[i], 60), [x, y, r] = p < 1 ? [14 + i * 36, -5, 0] : xy(p), dx = juntos && jug.length > 1 && p > 0 ? (i ? 5 : -5) : 0; svg.append(pieza('coche' + i, x + C / 2 + dx, y + 28 + (juntos && p > 0 ? (i ? 5 : -5) : 0), 45, { voltea: !!r })); });
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), abajo = [], est = i => [ico('corazon', 20, 'Chasis'), `${Math.max(0, st.ch[i])}/6`, ico('bidon', 21, 'Gasolina'), `${st.gas[i]}/4`];
+    const cab = st.modo === 'duelo' ? marcador(api, [0, 1].map(est)) : tira([['corazon', `${Math.max(0, st.ch[jug[0]])}/6`, 'Chasis', { alerta: st.ch[jug[0]] <= 2 }], ['bidon', `${st.gas[jug[0]]}/4`, 'Gasolina'], ['refugio', `${Math.min(60, st.pos[jug[0]])}/60`, 'Tu casilla'], ['horda', st.horda, 'La Horda']]);
+    if (st.fin) abajo.push(voz(st.msg, st.gana === -2 ? 'Fin del viaje.' : st.gana === -1 ? 'Empate.' : st.modo === 'duelo' ? `${n(st.gana)} gana la carrera.` : 'Has cruzado el Yermo.', 'fin'), otra(api, 'Otra carrera'));
+    else if (!api.puedo(t)) abajo.push(voz(st.msg, `Turno de ${n(t)}.`));
+    else if (!st.d) abajo.push(voz(st.msg, 'Te toca.'), tirar(2, () => api.envia({ t: 'tira', d: [dado(), dado()] }, t)));
     else {
-      const lo = Math.min(...st.d), hi = Math.max(...st.d), t = st.turno;
-      partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 40), caraDado(st.d[1], 40), h('b', {}, 'Elige marcha')),
-        h('div', { class: 'fila' }, boton(`Corta: ${lo}`, () => api.envia({ t: 'marcha', v: 'corta' }, t), 'primario'), boton(`Larga: ${hi}`, () => api.envia({ t: 'marcha', v: 'larga' }, t), 'primario'),
-          st.gas[t] > 0 ? boton(`Nitro: ${lo + hi} (−1 gasolina)`, () => api.envia({ t: 'marcha', v: 'nitro' }, t)) : null));
+      const lo = Math.min(...st.d), hi = Math.max(...st.d), m = (v, tt, x, cl) => { const [np] = avanza(st.pos[t], x); return boton([h('span', {}, `${tt}: ${x}`), h('small', {}, `llegas a la ${Math.min(60, np)}`)], () => api.envia({ t: 'marcha', v }, t), 'col ' + cl); };
+      abajo.push(habla(st.d, '', 'Elige marcha. En la señal amarilla no pases del número.'), fila(m('corta', 'Corta', lo, 'primario'), m('larga', 'Larga', hi, 'primario'), st.gas[t] > 0 ? m('nitro', 'Nitro', lo + hi, '') : null));
     }
-    root.replaceChildren(...partes.filter(Boolean));
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.fin ? (st.gana === -2 ? 'Fin del viaje' : st.gana === -1 ? 'Empate' : st.modo === 'duelo' ? `Gana ${api.nombre(st.gana)}` : '¡Refugio!') : null });
   }
 };

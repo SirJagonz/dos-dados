@@ -1,6 +1,7 @@
 // 18 · Neón — cada tirada paga a los dos; basado en Space Base.
-import { h, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton, otra } from './comun.js';
+import { COL, dado, h, ico, s } from '../util.js';
+import { aro, lateCaja, letra, mancha, marco, pulsa, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, marcador, otra, pantalla, tirar, voz } from './comun.js';
 
 const PRECIO = [3, 5, 8], d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
 const nodos = (d, op) => (op === 'suma' ? [d[0] + d[1]] : [d[0], d[1]]);
@@ -40,23 +41,20 @@ export default {
     return false;
   },
   render(root, st, api) {
-    const t = st.turno, o = 1 - t, n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const compra = st.fase === 'compra' && api.puedo(t);
-    const red = p => h('div', { class: 'red', style: { borderColor: COL[p] } }, h('small', { style: { color: COL[p] } }, `Red de ${api.nombre(p)} · ${st.cred[p]} créditos · Fama ${st.fama[p]}/15`),
-      h('div', { class: 'torres' }, Array.from({ length: 12 }, (_, i) => i + 1).map(k => {
-        const niv = st.mej[p][k], puede = compra && p === t && niv < 3 && st.cred[t] >= PRECIO[niv], activo = st.d && st.fase !== 'tira' && (st.d[0] + st.d[1] === k || st.d.includes(k));
-        return h(puede ? 'button' : 'div', { class: 'torre' + (puede ? ' toca' : '') + (activo ? ' activa' : ''), type: puede ? 'button' : null, onclick: puede ? () => api.envia({ t: 'compra', n: k }, t) : null },
-          ...[2, 1, 0].map(v => h('span', { class: 'vent' + (niv > v ? ' on' : ''), style: niv > v ? { background: COL[p] } : null }, niv > v ? '' : String(PRECIO[v]))), h('b', {}, String(k)));
-      })));
-    const partes = [marcador(api, [0, 1].map(i => `Fama ${st.fama[i]}/15`)), red(0), red(1)];
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 38), caraDado(st.d[1], 38), h('b', {}, `suma ${st.d[0] + st.d[1]}`)));
-    if (st.msg) partes.push(aviso(st.msg));
-    const opciones = (p, activo) => h('div', { class: 'fila' }, ...['suma', 'sueltos'].map(op => { const ns = nodos(st.d, op), c = activo ? cobroActivo(st, p, ns) : cobroRival(st, p, ns); return boton(`${op === 'suma' ? 'La suma' : 'Sueltos'}: nodo ${ns.join(' y ')} · cobras ${c}`, () => api.envia({ t: 'elige', op }, p), 'primario'); }));
-    if (st.fase === 'fin') partes.push(aviso(`${n(st.gana)} domina la ciudad con ${st.fama[st.gana]} de Fama.`, 'fin'), otra(api));
-    else if (st.fase === 'tira') partes.push(api.puedo(t) ? boton('Tirar 2 dados', () => api.envia({ t: 'tira', d: [dado(), dado()] }, t), 'primario') : aviso(`Turno de ${n(t)}.`));
-    else if (st.fase === 'elige') partes.push(api.puedo(t) ? opciones(t, true) : aviso(`${n(t)} elige suma o sueltos.`));
-    else if (st.fase === 'rival') partes.push(api.puedo(o) ? [aviso('La misma tirada también te paga a ti, solo en tus nodos mejorados.'), opciones(o, false)] : aviso(`${n(o)} cobra con la misma tirada.`));
-    else partes.push(compra ? [aviso('Compra una mejora tocando una torre de tu red (precio de la ventana libre más baja), o pasa.'), boton('No comprar', () => api.envia({ t: 'pasa' }, t))] : aviso(`${n(t)} decide si compra.`));
-    root.replaceChildren(...partes.flat());
+    const t = st.turno, o = 1 - t, n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), compra = st.fase === 'compra' && api.puedo(t), svg = lienzo('18', 344, 306, 'Las dos redes, con doce torres cada una'), abajo = [];
+    for (const p of [0, 1]) for (let q = 1; q <= 12; q++) {
+      const x = 8 + (q - 1) * 27.4, y = 6 + p * 152, niv = st.mej[p][q], puede = compra && p === t && niv < 3 && st.cred[t] >= PRECIO[niv], activo = st.d && st.fase !== 'tira' && (st.d[0] + st.d[1] === q || st.d.includes(q));
+      for (let v = 0; v < 3; v++) { const nv = 2 - v, X = x + 3.4, Y = y + 29 + v * 29; if (niv > nv) svg.append(mancha(X - 2, Y - 2, 22.6, 28, '#ffe9a0', .5), mancha(X + 1, Y + 1, 16.6, 22, p ? '#ff7a6a' : '#7fb0ff', 1, {}), tinta(marco(X, Y, 18.6, 24), 1.3)); else svg.append(letra(x + 12.7, Y + 17, PRECIO[nv], 13, { color: '#b9b4dc' })); }
+      if (activo) svg.append(s('circle', { cx: x + 12.7, cy: y + 130, r: 10.4, fill: '#f2c84b' }), tinta(aro(x + 12.7, y + 130, 11), 2.2)); svg.append(letra(x + 12.7, y + 135.5, q, 15.5, { titulo: true, color: activo ? '#1e1a18' : COL[p] }));
+      if (puede) svg.append(lateCaja(x, y + 22, 25.4, 121, '#f2c84b', 2.6), pulsa(x - 1, y + 10, 27.4, 136, () => api.envia({ t: 'compra', n: q }, t)));
+    }
+    const cab = marcador(api, [0, 1].map(i => [ico('credito', 22, 'Créditos'), st.cred[i], ico('fama', 22, 'Fama'), `${st.fama[i]}/15`]));
+    const opciones = (p, activo) => fila(['suma', 'sueltos'].map(op => { const ns = nodos(st.d, op), c = activo ? cobroActivo(st, p, ns) : cobroRival(st, p, ns); return boton([h('span', {}, op === 'suma' ? `La suma: ${ns[0]}` : `Sueltos: ${ns.join(' y ')}`), h('small', {}, `cobras ${c}`)], () => api.envia({ t: 'elige', op }, p), 'primario col'); }));
+    if (st.fase === 'fin') abajo.push(voz(st.msg, `${n(st.gana)} domina la ciudad con ${st.fama[st.gana]} de Fama.`, 'fin'), otra(api));
+    else if (st.fase === 'tira') abajo.push(voz(st.msg, api.puedo(t) ? 'Te toca.' : `Turno de ${n(t)}.`), api.puedo(t) ? tirar(2, () => api.envia({ t: 'tira', d: [dado(), dado()] }, t)) : null);
+    else if (st.fase === 'elige') abajo.push(habla(st.d, '', api.puedo(t) ? 'Activa un nodo con la suma, o dos con los dados sueltos.' : `${n(t)} elige suma o sueltos.`), api.puedo(t) ? opciones(t, true) : null);
+    else if (st.fase === 'rival') abajo.push(habla(st.d, st.msg, api.puedo(o) ? `${api.solo ? n(o) + ': la' : 'La'} tirada también te paga en tus ventanas encendidas.` : `${n(o)} cobra con la misma tirada.`), api.puedo(o) ? opciones(o, false) : null);
+    else abajo.push(habla(st.d, st.msg, compra ? 'Toca una torre tuya para encender una ventana, o pasa.' : `${n(t)} decide si compra.`), compra ? boton('No comprar', () => api.envia({ t: 'pasa' }, t)) : null);
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.fase === 'fin' ? `Gana ${api.nombre(st.gana)}` : null });
   }
 };

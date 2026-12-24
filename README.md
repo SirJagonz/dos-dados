@@ -26,7 +26,19 @@ Sin sala también funciona en un solo móvil: los solitarios tal cual y los jueg
   - *Tira y escribe con tirada común* (Reinos de Tinta, Aquelarre, Raíles del Oeste, Cercado Jurásico, La Gran Gira): una tirada vale para los dos y cada uno la usa en su hoja; se puede mirar la del otro.
   - *Solitarios* (La Cripta, Deriva, El Golpe, Thot, Bola Extra, Amanecer, Parque 9, Hoyo en la Luna, Caravana, Dédalo, El Faro): cada jugador lleva su partida y el marcador las compara.
   - *La Diana*: miras la diana tres segundos, se tapa y tocas la pantalla a ciegas.
-- **Hoja (mesa compartida).** La hoja imprimible en pantalla con zoom. Lápiz, fichas y dados se sincronizan; las reglas las aplicáis vosotros, como en papel. La **tinta privada** solo la ve quien la dibuja.
+- **Hoja (mesa compartida), en el menú de cada juego.** La hoja imprimible en pantalla con zoom. Lápiz, fichas y dados se sincronizan; las reglas las aplicáis vosotros, como en papel. La **tinta privada** solo la ve quien la dibuja.
+
+### La pantalla
+
+En modo reglas nada se desplaza: el tablero ocupa el alto que dejan el marcador y los mandos, en vertical y con el móvil tumbado. Con partida en solitario o de «tira y escribe», tocar el nombre del rival en el marcador enseña su hoja. El botón «?» trae la chuleta de reglas.
+
+## Dibujos
+
+Todas las ilustraciones salen de código propio en `arte/`: `pluma.py` imita tinta de grosor variable, tramas y aguada; `motivos*.py` son las piezas, `tableros.py` los fondos y `portadas.py` las 32 portadas. Para rehacer una: `cd arte && python3 haz.py t 05` (`t` tablero, `s` pieza, `p` portada).
+
+Lo que cambia durante la partida (rutas, vallas, resaltados) lo dibuja `js/mano.js` con el mismo temblor.
+
+Tipografías: Caveat Brush y Patrick Hand, con licencia SIL OFL, incluidas en `fuentes/`.
 
 ## Conexión
 
@@ -44,7 +56,12 @@ js/main.js          portada, salas y vistas
 js/net.js           transporte: Trystero o pestañas locales (?local=1, para pruebas)
 js/sala.js          documento compartido: operaciones, copia al entrar, reparación de desajustes
 js/mesa.js          mesa compartida (zoom, tinta, fichas, dados)
-js/auto/*.js        un módulo por juego; marcos.js adapta solitarios y «tira y escribe»
+js/auto/*.js        un módulo por juego; comun.js reparte la pantalla, marcos.js adapta solitarios y
+                    «tira y escribe», ayuda.js es la chuleta de reglas
+js/mano.js          trazos temblorosos dibujados en el momento
+img/                dibujos: t tableros, s piezas, p portadas
+arte/               código que genera los dibujos
+fuentes/            tipografías
 hojas/NN.html       las 32 hojas, extraídas de las imprimibles
 data/juegos.json    catálogo
 vendor/             Trystero 0.27.0 empaquetado (nostr, torrent, ws-relay)

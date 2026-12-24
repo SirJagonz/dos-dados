@@ -1,8 +1,9 @@
 // Dos Dados — hub web: portada, salas P2P y vistas de juego.
-import { h, COL, clave, codigoSala, guarda, lee, prefijo } from './util.js';
+import { h, COL, clave, codigoSala, guarda, lee, prefijo, ico, ruta, nuevoPintado } from './util.js';
 import { conecta } from './net.js';
 import { Sala } from './sala.js';
 import { AUTO } from './auto/index.js';
+import { AYUDA } from './auto/ayuda.js';
 import { montaMesa } from './mesa.js';
 
 const PARAMS = new URLSearchParams(location.search), LOCAL = PARAMS.has('local');
@@ -61,9 +62,9 @@ function alCambio(o) {
   if (!montada || montada.clave !== quiere) monta(quiere);
   else if (montada.pinta) montada.pinta(o);
 }
-function desmonta() { if (montada && montada.destruye) montada.destruye(); montada = null; }
+function desmonta() { if (montada && montada.destruye) montada.destruye(); montada = null; document.querySelectorAll('dialog[open]').forEach(d => d.close()); }
 function monta(clave_) {
-  desmonta(); window.scrollTo(0, 0);
+  desmonta(); for (const e of [document.documentElement, document.body]) e.classList.toggle('enjuego', clave_ !== 'portada'); window.scrollTo(0, 0);
   montada = { clave: clave_ }; // marca: evita montar dos veces si llega un cambio mientras se construye la vista
   const nav = sala.doc.nav;
   if (nav.juego == null || !juego(nav.juego)) { montada = { clave: 'portada', pinta: () => pintaPortada() }; pintaPortada(); return; }
@@ -74,6 +75,7 @@ function pintaPill() {
   const e = sala.estado;
   $pill.className = 'pill ' + e;
   $pill.textContent = sala.solo ? 'Sin sala' : `Sala ${sala.codigo} · ${e === 'conectado' ? 'conectados' : e === 'error' ? 'sin conexión' : 'esperando'}`;
+  const b = document.querySelector('.botonsala'); if (b) { b.className = 'botonsala ' + e; b.setAttribute('aria-label', $pill.textContent); }
 }
 
 // ---------- portada
@@ -88,12 +90,12 @@ function panelSala() {
     const cod = h('input', { class: 'campo cod', type: 'text', maxlength: 8, placeholder: 'CÓDIGO', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Código de sala' });
     return h('section', { class: 'sala' },
       h('h2', {}, 'Jugar con otra persona'),
-      h('p', {}, 'Crea una sala y pásale el código o el enlace. Los dos móviles se conectan directamente entre sí.'),
+      h('p', {}, 'Crea una sala y pásale el código o el enlace.'),
       nombre,
       h('div', { class: 'fila' },
         h('button', { class: 'btn primario', type: 'button', onclick: () => abreSala(codigoSala(), true) }, 'Crear sala'),
         h('form', { class: 'unir', onsubmit: e => { e.preventDefault(); abreSala(cod.value); } }, cod, h('button', { class: 'btn', type: 'submit' }, 'Unirme'))),
-      h('p', { class: 'nota' }, 'Sin sala también se juega en este móvil: los solitarios tal cual y los de turnos, pasándolo. Los que se deciden en secreto (Farol, Ochomil, El Templo de Jade, Operación Sonar) necesitan dos móviles.'));
+      h('p', { class: 'nota' }, 'Sin sala se juega en este móvil. Farol, Ochomil, El Templo de Jade y Operación Sonar necesitan dos.'));
   }
   const est = { conectando: 'Abriendo la sala…', esperando: 'Esperando a la otra persona…', conectado: 'Conectados.', error: 'Sin conexión.' }[sala.estado] || '';
   const enlace = h('input', { class: 'campo', type: 'text', readonly: true, value: enlaceSala(), 'aria-label': 'Enlace de la sala', onfocus: e => e.target.select() });
@@ -111,18 +113,18 @@ function panelSala() {
 function pintaPortada() {
   const lista = JUEGOS.filter(pasa);
   $vista.replaceChildren(h('div', { class: 'portada' },
-    h('header', { class: 'cabecera' }, h('h1', {}, 'Dos Dados'), h('p', {}, '32 juegos de mesa de una hoja, para jugar a dos móviles. Todos llevan las reglas dentro.')),
+    h('header', { class: 'cabecera' }, h('img', { class: 'ico', src: ruta('s/dados'), width: 92, height: 92, alt: '' }), h('div', {}, h('h1', {}, 'Dos Dados'), h('p', {}, '32 juegos de mesa dibujados a mano, para jugar a dos móviles.'))),
     panelSala(),
     h('nav', { class: 'filtros', 'aria-label': 'Filtrar juegos' }, FILTROS.map(([k, t]) => h('button', { class: 'filtro', type: 'button', 'aria-pressed': filtro === k ? 'true' : 'false', onclick: () => { filtro = k; pintaPortada(); } }, t))),
     h('div', { class: 'rejilla' }, lista.map(j => h('button', { class: 'carta', type: 'button', onclick: () => sala.op({ k: 'nav', juego: j.n, modo: j.auto ? 'auto' : 'mesa' }) },
-      h('span', { class: 'num' }, String(j.n).padStart(2, '0')),
+      h('span', { class: 'estampa' }, h('img', { src: ruta('p/' + String(j.n).padStart(2, '0')), width: 320, height: 220, alt: '', loading: 'lazy', decoding: 'async' }), h('span', { class: 'num' }, String(j.n).padStart(2, '0'))),
       h('span', { class: 'gen' }, j.genero),
       h('b', { class: 'tit' }, j.titulo),
       h('span', { class: 'lema' }, j.lema),
       h('span', { class: 'chips' }, j.chips.map(c => h('i', {}, c)))))),
     h('footer', { class: 'pie' },
       h('button', { class: 'enlace', type: 'button', onclick: ajustes }, 'Ajustes de conexión'),
-      h('span', {}, 'En cada juego, «Jugar» lleva las reglas y «Hoja» muestra la hoja imprimible con lápiz, fichas y dados compartidos.'), h('span', {}, 'Conexión directa entre navegadores con Trystero. Sin servidor de juego ni cuentas.'))));
+      h('span', {}, 'Dentro de cada juego, el menú enseña también la hoja imprimible, con lápiz, fichas y dados compartidos.'), h('span', {}, 'Conexión directa entre navegadores con Trystero. Sin servidor de juego ni cuentas.'))));
 }
 
 function ajustes() {
@@ -144,19 +146,39 @@ function ajustes() {
 }
 
 // ---------- vista de un juego
+function dialogo(clase, ...kids) {
+  const dlg = h('dialog', { class: 'dlg ' + clase }, ...kids);
+  dlg.addEventListener('close', () => dlg.remove()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  document.body.append(dlg); dlg.showModal(); return dlg;
+}
+function dialogoSala() {
+  const dlg = dialogo('', panelSala(), h('div', { class: 'fila' }, h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'Cerrar')));
+  dlg.addEventListener('click', e => { if (e.target.closest('.btn')) setTimeout(() => dlg.open && dlg.close(), 50); });
+}
 function vistaJuego(j, modo) {
-  const cuerpo = h('div', { class: 'cuerpo m-' + modo });
-  const tabs = j.auto ? h('div', { class: 'tabs', role: 'tablist' },
-    ...[['auto', 'Jugar'], ['mesa', 'Hoja']].map(([k, t]) => h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': modo === k ? 'true' : 'false', onclick: () => sala.op({ k: 'nav', juego: j.n, modo: k }) }, t))) : null;
+  const cuerpo = h('div', { class: 'cuerpo m-' + modo }), nn = String(j.n).padStart(2, '0'), cierra = f => e => { e.target.closest('dialog').close(); f(); };
+  const irA = m => sala.op({ k: 'nav', juego: j.n, modo: m });
+  const reglas = () => dialogo('reglas', h('img', { class: 'estampa', src: ruta('p/' + nn), width: 320, height: 220, alt: '' }), h('h3', {}, j.titulo), h('p', { class: 'lema' }, j.lema),
+    h('ul', {}, (AYUDA[j.n] || []).map(t => h('li', {}, t))), j.base ? h('p', { class: 'nota' }, 'Basado en ' + j.base + '.') : null,
+    h('div', { class: 'fila' }, h('button', { class: 'btn primario', type: 'button', onclick: cierra(() => {}) }, 'A jugar'), modo === 'auto' ? h('button', { class: 'btn', type: 'button', onclick: cierra(() => irA('mesa')) }, 'Ver la hoja completa') : null));
+  const menu = () => dialogo('menu', h('h3', {}, j.titulo),
+    h('button', { class: 'btn', type: 'button', onclick: cierra(reglas) }, ico('ayuda', 28), 'Cómo se juega'),
+    j.auto ? h('button', { class: 'btn', type: 'button', onclick: cierra(() => irA(modo === 'auto' ? 'mesa' : 'auto')) }, ico(modo === 'auto' ? 'lupa' : 'dados', 28), modo === 'auto' ? 'Hoja imprimible y mesa libre' : 'Volver a jugar con reglas') : null,
+    modo === 'auto' ? h('button', { class: 'btn', type: 'button', onclick: cierra(() => sala.op({ k: 'ar', g: j.n })) }, ico('visto', 28), 'Reiniciar partida') : null,
+    h('button', { class: 'btn', type: 'button', onclick: cierra(dialogoSala) }, ico('sonar_', 28), sala.solo ? 'Jugar con otra persona' : 'Sala ' + sala.codigo),
+    h('button', { class: 'btn', type: 'button', onclick: cierra(() => {}) }, 'Cerrar'));
   $vista.replaceChildren(h('div', { class: 'juego' },
     h('div', { class: 'barra' },
-      h('button', { class: 'atras', type: 'button', 'aria-label': 'Volver a la portada', onclick: () => sala.op({ k: 'nav', juego: null }) }, '←'),
-      h('div', { class: 'titulo' }, h('small', {}, `N.º ${String(j.n).padStart(2, '0')} · ${j.genero}`), h('b', {}, j.titulo)), tabs),
-    cuerpo));
+      h('button', { class: 'atras', type: 'button', 'aria-label': 'Volver a la portada', onclick: () => sala.op({ k: 'nav', juego: null }) }, h('img', { src: ruta('s/flecha'), width: 32, height: 32, alt: '' })),
+      h('b', { class: 'titulo' }, j.titulo),
+      modo === 'mesa' && j.auto ? h('button', { class: 'btn mini primario', type: 'button', onclick: () => irA('auto') }, 'Jugar') : null,
+      h('button', { class: 'botonsala', type: 'button', onclick: dialogoSala }, h('span')),
+      h('button', { class: 'botonico', type: 'button', 'aria-label': 'Cómo se juega', onclick: reglas }, h('img', { src: ruta('s/ayuda'), width: 32, height: 32, alt: '' })),
+      h('button', { class: 'botonico', type: 'button', 'aria-label': 'Menú', onclick: menu }, h('img', { src: ruta('s/menu'), width: 32, height: 32, alt: '' }))),
+    cuerpo)); pintaPill();
   if (modo === 'auto' && AUTO[j.n]) {
-    const mod = AUTO[j.n], ui = {}, zona = h('div', { class: 'auto' });
-    const reinicia = h('button', { class: 'enlace', type: 'button', onclick: () => sala.op({ k: 'ar', g: j.n }) }, 'Reiniciar partida');
-    cuerpo.append(zona, h('div', { class: 'pieauto' }, reinicia, h('span', {}, j.base ? 'Basado en ' + j.base : '')));
+    const mod = AUTO[j.n], ui = {}, zona = h('div', { class: 'auto g' + nn });
+    cuerpo.append(zona);
     if (!sala.doc.auto[j.n]) sala.op({ k: 'a0', g: j.n });
     const api = {
       get asiento() { return sala.asiento; }, get solo() { return sala.solo; }, get hayRival() { return sala.hayRival; },
@@ -165,9 +187,11 @@ function vistaJuego(j, modo) {
       envia: (act, by) => sala.op({ k: 'a', g: j.n, by: by ?? sala.asiento ?? 0, act }),
       priv: sala.priv('auto' + j.n), ui, redibuja: () => pinta()
     };
-    const pinta = () => { const st = sala.doc.auto[j.n]; if (st) mod.render(zona, st, api); };
-    pinta();
-    return { pinta: o => { if (!o || o.k !== 'm') pinta(); } };
+    // Último recurso para pantallas muy bajas: si algo no cabe, se reduce la letra de los mandos hasta que quepa.
+    const encaja = () => { for (const k of [1, .92, .84, .76, .68]) { zona.style.setProperty('--k', k); if (zona.scrollHeight <= zona.clientHeight + 1) break; } };
+    const pinta = () => { const st = sala.doc.auto[j.n]; if (!st || !zona.isConnected) return; nuevoPintado(); mod.render(zona, st, api); encaja(); };
+    pinta(); addEventListener('resize', encaja);
+    return { pinta: o => { if (!o || o.k !== 'm') pinta(); }, destruye: () => removeEventListener('resize', encaja) };
   }
   const m = montaMesa(cuerpo, { sala, juego: j });
   return { destruye: m.destruye };
@@ -181,8 +205,6 @@ function vistaJuego(j, modo) {
   if (/^[A-Za-z0-9]{4,8}$/.test(hash)) abreSala(hash);
   $pill.addEventListener('click', () => {
     if (sala.doc.nav.juego == null) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    const dlg = h('dialog', { class: 'dlg' }, panelSala(), h('div', { class: 'fila' }, h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, 'Cerrar')));
-    dlg.addEventListener('close', () => dlg.remove()); dlg.addEventListener('click', e => { if (e.target.closest('.btn')) setTimeout(() => dlg.open && dlg.close(), 50); });
-    document.body.append(dlg); dlg.showModal();
+    dialogoSala();
   });
 })();

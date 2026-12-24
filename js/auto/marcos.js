@@ -1,19 +1,14 @@
 // Dos marcos para adaptar juegos de una hoja:
 //  - paralelo(def): cada jugador lleva su propia partida (solitarios); el marcador compara.
 //  - compartido(def): una tirada común por ronda y cada uno la usa en su hoja (los «tira y escribe»).
-import { h, COL, dado } from '../util.js';
-import { aviso, boton } from './comun.js';
+// En los dos, tocar el nombre de un jugador en el marcador enseña su hoja.
+import { h, dado } from '../util.js';
+import { aviso, voz, boton, tirar, marcador } from './comun.js';
 export { dado };
 
-function cabecera(api, textos) {
-  return h('div', { class: 'marcador' }, [0, 1].map(i => h('div', { class: 'marc' + (api.asiento === i ? ' yo' : ''), style: { borderColor: COL[i] } },
-    h('span', { class: 'punto', style: { background: COL[i] } }), h('b', {}, api.nombre(i) + (api.asiento === i ? ' (tú)' : '')), h('span', { class: 'val' }, textos[i]))));
-}
-function selector(api, yo, ver) {
-  if (api.solo) return null;
-  return h('div', { class: 'tabs mini' }, [yo, 1 - yo].map(i => h('button', { class: 'tab', type: 'button', 'aria-selected': ver === i ? 'true' : 'false',
-    onclick: () => { api.ui.ver = i; api.redibuja(); } }, i === api.asiento ? 'Mi hoja' : 'Hoja de ' + api.nombre(i))));
-}
+const pts = n => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
+const alVer = api => i => { api.ui.ver = i; api.redibuja(); };
+const volver = (api, yo) => (api.asiento == null ? null : boton('Volver a mi hoja', () => alVer(api)(yo), 'primario'));
 
 export function paralelo(def) {
   return {
@@ -27,11 +22,11 @@ export function paralelo(def) {
     render(root, st, api) {
       const yo = api.asiento ?? 0, ver = api.ui.ver ?? yo, zona = h('div', { class: 'zona' });
       const mio = ver === yo && api.asiento != null;
-      const ctx = { ui: api.ui, redibuja: api.redibuja, priv: api.priv, lectura: !mio,
+      const ctx = { ui: api.ui, redibuja: api.redibuja, priv: api.priv, lectura: !mio, asiento: ver,
+        pie: mio ? null : [voz('', api.asiento == null ? 'Estás mirando.' : `Partida de ${api.nombre(ver)}: solo mirar.`), volver(api, yo)],
         envia: act => { if (mio) api.envia(act, yo); }, otra: () => boton('Nueva partida', () => api.envia({ t: 'otra' }, yo), 'primario') };
       def.render(zona, st.j[ver], ctx);
-      root.replaceChildren(...[api.solo ? null : cabecera(api, [0, 1].map(i => def.resumen(st.j[i]))), selector(api, yo, ver),
-        !mio && !api.solo ? aviso(api.asiento == null ? 'Estás mirando.' : `Esta es la partida de ${api.nombre(ver)}: solo mirar.`) : null, zona].filter(Boolean));
+      root.replaceChildren(...[api.solo ? null : marcador(api, [0, 1].map(i => def.resumen(st.j[i])), { ver, alVer: alVer(api) }), zona].filter(Boolean));
     }
   };
 }
@@ -68,27 +63,25 @@ export function compartido(def) {
       return true;
     },
     render(root, st, api) {
-      const yo = api.asiento ?? 0, ver = api.ui.ver ?? yo, den = dentro(st);
+      const yo = api.asiento ?? 0, ver = api.ui.ver ?? yo, den = dentro(st), dos = den.length > 1, nd = def.dados || 2;
       if (api.asiento != null && !st.dentro[yo] && st.ronda === 1 && !st.d && !st.fin && api.ui.entra !== true) { api.ui.entra = true; setTimeout(() => { api.envia({ t: 'entra' }, yo); api.ui.entra = false; }, 0); }
-      const mio = ver === yo && api.asiento != null && st.dentro[yo];
-      const zona = h('div', { class: 'zona' });
-      const ctx = { ui: api.ui, redibuja: api.redibuja, lectura: !mio || st.fin || !st.d || st.hecho[yo], d: st.d, ronda: st.ronda, st, asiento: ver, yo: api.asiento, propia: ver === yo && api.asiento != null && st.dentro[yo], hecho: st.hecho[ver], dos: den.length > 1,
-        envia: act => { if (api.asiento != null) api.envia(act, yo); }, nombre: api.nombre };
-      def.render(zona, st.j[ver], ctx);
-      const partes = [den.length > 1 || !api.solo ? cabecera(api, [0, 1].map(i => (st.dentro[i] ? def.total(st.j[i]) + ' puntos' : '—'))) : null];
-      partes.push(h('div', { class: 'roles' }, h('span', {}, st.fin ? 'Partida terminada' : `Ronda ${st.ronda} de ${def.rondas}`), den.length < 2 && !api.solo ? h('span', {}, 'Solo juega quien estaba al empezar') : null));
+      const propia = ver === yo && api.asiento != null && st.dentro[yo];
+      let pie = null, cartel = null;
+      const tiraYo = () => tirar(nd, () => api.envia({ t: 'tira', d: Array.from({ length: nd }, dado) }, yo), (nd === 1 ? 'Tirar el dado' : 'Tirar los dados') + (dos ? ' (vale para los dos)' : ''));
       if (st.fin) {
         const t = den.map(i => def.total(st.j[i]));
-        partes.push(aviso(den.length > 1 ? (t[0] === t[1] ? `Empate a ${t[0]}.` : `${api.nombre(t[0] > t[1] ? den[0] : den[1])} gana ${Math.max(...t)} a ${Math.min(...t)}.`) : `Final: ${t[0]} puntos.` + (def.rango ? ' ' + def.rango(t[0]) : ''), 'fin'),
-          boton('Otra partida', () => api.envia({ t: 'otra' }, yo), 'primario'));
-      } else if (api.asiento != null && !st.dentro[yo]) partes.push(aviso('La partida ya había empezado: mira, o espera a la siguiente.'));
-      else if (!st.d) {
-        const q = quienTira(st);
-        partes.push(q === yo && api.asiento != null ? boton(`Tirar ${(def.dados || 2) === 1 ? 'el dado' : 'los dados'} (vale para los dos)`, () => api.envia({ t: 'tira', d: Array.from({ length: def.dados || 2 }, dado) }, yo), 'primario')
-          : aviso(q == null ? 'Esperando jugadores…' : `Tira ${api.nombre(q)}.`));
-      } else if (st.hecho[yo] && den.length > 1) partes.push(aviso('Hecho. Esperando a tu rival…'));
-      partes.push(selector(api, yo, ver), zona);
-      root.replaceChildren(...partes.filter(Boolean));
+        cartel = dos ? (t[0] === t[1] ? `Empate a ${t[0]}` : `Gana ${api.nombre(t[0] > t[1] ? den[0] : den[1])}`) : pts(t[0]);
+        pie = [voz(dos ? (t[0] === t[1] ? '' : `${Math.max(...t)} a ${Math.min(...t)}.`) : 'Partida terminada.', def.rango && !dos ? def.rango(t[0]) : 'Fin de la partida.', 'fin'), boton('Otra partida', () => api.envia({ t: 'otra' }, yo), 'primario')];
+      } else if (api.asiento != null && !st.dentro[yo]) pie = [aviso('La partida ya había empezado: mira, o espera a la siguiente.')];
+      else if (ver !== yo) pie = [voz('', `Hoja de ${api.nombre(ver)}.`), !st.d && quienTira(st) === yo && api.asiento != null ? tiraYo() : volver(api, yo)];
+      else if (!st.d) { const q = quienTira(st); pie = [voz(st.ronda === 1 ? def.saluda || '' : '', `Ronda ${st.ronda} de ${def.rondas}.` + (q != null && q !== yo ? ` Tira ${api.nombre(q)}.` : '')), q === yo && api.asiento != null ? tiraYo() : null]; }
+      else if (st.hecho[yo] && dos) pie = [voz('Hecho.', 'Esperando a tu rival…'), boton('Ver su hoja', () => alVer(api)(1 - yo))];
+      const zona = h('div', { class: 'zona' });
+      const ctx = { ui: api.ui, redibuja: api.redibuja, lectura: !propia || st.fin || !st.d || st.hecho[yo], pie, cartel, d: st.d, ronda: st.ronda, st, asiento: ver, yo: api.asiento, propia, hecho: st.hecho[ver], dos,
+        envia: act => { if (api.asiento != null) api.envia(act, yo); }, nombre: api.nombre };
+      def.render(zona, st.j[ver], ctx);
+      root.replaceChildren(...[!api.solo || dos ? marcador(api, [0, 1].map(i => (st.dentro[i] ? pts(def.total(st.j[i])) : '—')), { centro: `${st.ronda}/${def.rondas}`, ver, alVer: alVer(api) })
+        : h('div', { class: 'marcador' }, h('span', { class: 'centro solo' }, `Ronda ${st.ronda} de ${def.rondas}`), h('span', { class: 'centro solo' }, pts(def.total(st.j[ver])))), zona].filter(Boolean));
     }
   };
 }

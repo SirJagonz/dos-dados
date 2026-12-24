@@ -1,6 +1,7 @@
 // 31 · La Diana — dardos de dedo: miras, la diana se tapa y tiras a ciegas.
-import { h, s, COL } from '../util.js';
-import { marcador, aviso, boton } from './comun.js';
+import { COL, ico, pieza, s } from '../util.js';
+import { letra } from '../mano.js';
+import { boton, eleccion, lienzo, marcador, pantalla, tira, voz } from './comun.js';
 
 const ORD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], RN = 292, RD2 = 246, RD1 = 216, RT2 = 152, RT1 = 122, RB2 = 44, RB1 = 19;
 export function tiro(x, y) { // coordenadas con el centro en 0,0 -> { p, txt, n }
@@ -41,31 +42,20 @@ export default {
   },
   render(root, st, api) {
     const ui = api.ui, yo = api.asiento ?? 0;
-    if (!st.modo) { root.replaceChildren(aviso('¿A qué jugáis?'), h('div', { class: 'fila' }, boton('101 por turnos', () => api.envia({ t: 'modo', m: '101' }, yo), 'primario'), boton('La vuelta al reloj, a solas', () => api.envia({ t: 'modo', m: 'reloj' }, yo)))); return; }
-    const t = st.turno, puedo = !st.fin && api.puedo(t), ciego = puedo && ui.ciego;
-    const svg = s('svg', { viewBox: '-295 -295 590 590', class: 'tablero cuadrado', role: 'img', 'aria-label': ciego ? 'Diana tapada' : 'Diana de veinte sectores' });
-    if (ciego) svg.append(s('circle', { cx: 0, cy: 0, r: RN, fill: '#2a2a2a' }), s('text', { x: 0, y: 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 700, fill: '#fff' }, 'TOCA A CIEGAS'));
-    else {
-      svg.append(s('circle', { cx: 0, cy: 0, r: RN, fill: '#111' }));
-      ORD.forEach((n, i) => { const a1 = i * 18 - 9, a2 = i * 18 + 9, osc = i % 2 === 0, [nx, ny] = pt(269, i * 18).split(' ').map(Number);
-        svg.append(cuna(RB2, RT1, a1, a2, osc ? '#111' : '#fff'), cuna(RT1, RT2, a1, a2, osc ? '#fff' : '#bbb'), cuna(RT2, RD1, a1, a2, osc ? '#111' : '#fff'), cuna(RD1, RD2, a1, a2, osc ? '#fff' : '#bbb'),
-          s('text', { x: nx, y: ny + 9, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 700, fill: '#fff' }, String(n))); });
-      svg.append(s('circle', { cx: 0, cy: 0, r: RB2, fill: '#bbb', stroke: '#111', 'stroke-width': 1.5 }), s('circle', { cx: 0, cy: 0, r: RB1, fill: '#111', stroke: '#fff', 'stroke-width': 2.5 }));
-      for (const d of st.dardos) svg.append(s('circle', { cx: d.x, cy: d.y, r: 11, fill: COL[d.s ?? st.piloto], stroke: '#fff', 'stroke-width': 3 }));
-    }
-    if (ciego) svg.addEventListener('pointerdown', e => {
-      const r = svg.getBoundingClientRect(); ui.ciego = false;
-      api.envia({ t: 'tiro', x: Math.round((e.clientX - r.left) / r.width * 590 - 295), y: Math.round((e.clientY - r.top) / r.height * 590 - 295) }, t);
-    }, { once: true });
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const partes = [st.modo === '101' ? marcador(api, st.rest.map(v => `quedan ${v}`)) : h('div', { class: 'panel' }, h('div', { class: 'dato', style: { gridColumn: 'span 2' } }, h('small', {}, 'Busca el'), h('b', {}, st.obj > 10 ? '✓' : String(st.obj))), h('div', { class: 'dato', style: { gridColumn: 'span 3' } }, h('small', {}, 'Tiros gastados'), h('b', {}, String(st.tiros)))), svg];
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fin) partes.push(aviso(st.modo === '101' ? `${n(st.gana)} cierra a cero.` : `Vuelta al reloj en ${st.tiros} tiros.`, 'fin'), boton('Otra partida', () => api.envia({ t: 'otra' }, yo), 'primario'));
-    else if (!puedo) partes.push(aviso(`Tira ${n(t)}.`));
-    else if (ui.mira) partes.push(aviso('Mira bien adónde apuntas… la diana se tapa enseguida.', 'alerta'));
-    else if (ciego) partes.push(aviso('Tócate la nariz con el índice y bájalo a la pantalla de un solo gesto.'));
-    else partes.push(boton(st.modo === '101' ? `Apuntar (tiro ${(st.cerrado || st.dardos.length >= 3 ? 0 : st.dardos.length) + 1} de 3): ver la diana 3 segundos` : 'Apuntar: ver la diana 3 segundos', () => { ui.mira = true; api.redibuja(); setTimeout(() => { ui.mira = false; ui.ciego = true; api.redibuja(); }, 3000); }, 'primario'),
-      h('p', { class: 'nota' }, 'Anillo exterior: doble · anillo interior: triple · corona: 25 · centro: 50. En el 101 hay que llegar justo a cero; si te pasas, el turno no cuenta.'));
-    root.replaceChildren(...partes.filter(Boolean));
+    if (!st.modo) { eleccion(root, 31, '¿A qué jugáis?', [['101 por turnos', () => api.envia({ t: 'modo', m: '101' }, yo)], ['La vuelta al reloj, a solas', () => api.envia({ t: 'modo', m: 'reloj' }, yo)]]); return; }
+    const t = st.turno, puedo = !st.fin && api.puedo(t), ciego = puedo && ui.ciego, svg = lienzo(ciego ? '31b' : '31a', 344, 344, ciego ? 'Diana tapada' : 'Diana', ciego ? 'toca' : ''), E = v => 172 + v * .583, abajo = [];
+    if (!ciego) {
+      ORD.forEach((n, i) => { const a = (i * 18 - 90) * Math.PI / 180; svg.append(letra(172 + 157 * Math.cos(a), 172 + 157 * Math.sin(a) + 7, n, 20, { titulo: true, color: '#fffdf6' })); });
+      for (const d of st.dardos) { const x = E(d.x), y = E(d.y); svg.append(s('circle', { cx: x, cy: y, r: 4, fill: COL[d.s ?? st.piloto], stroke: '#fffdf6', 'stroke-width': 1.5 }), pieza('dardo' + (d.s ?? st.piloto), x + 25, y - 25, 60)); }
+    } else svg.addEventListener('pointerdown', e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); ui.ciego = false; api.envia({ t: 'tiro', x: Math.round((p.x - 172) / .583), y: Math.round((p.y - 172) / .583) }, t); }, { once: true });
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : '');
+    const cab = st.modo === '101' ? marcador(api, st.rest.map(v => `quedan ${v}`)) : tira([['dardo' + st.piloto, st.obj > 10 ? '¡ya!' : st.obj, 'Buscas el'], ['lupa', st.tiros, 'Tiros']]);
+    const apuntar = () => { ui.mira = true; api.redibuja(); setTimeout(() => { ui.mira = false; ui.ciego = true; api.redibuja(); }, 3000); };
+    if (st.fin) abajo.push(voz(st.msg, st.modo === '101' ? `${n(st.gana)} cierra a cero.` : `Vuelta al reloj en ${st.tiros} tiros.`, 'fin'), boton('Otra partida', () => api.envia({ t: 'otra' }, yo), 'primario'));
+    else if (!puedo) abajo.push(voz(st.msg, `Tira ${n(t)}.`));
+    else if (ui.mira) abajo.push(voz('', 'Mira bien adónde apuntas… se cierra enseguida.', 'alerta'));
+    else if (ciego) abajo.push(voz('', 'Tócate la nariz con el índice y bájalo a la pantalla de un solo gesto.'));
+    else abajo.push(voz(st.msg), boton([ico('dardo' + t, 30), 'Apuntar 3 segundos' + (st.modo === '101' ? ` (tiro ${(st.cerrado || st.dardos.length >= 3 ? 0 : st.dardos.length) + 1} de 3)` : '')], apuntar, 'primario'));
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.fin ? (st.modo === '101' ? `Gana ${api.nombre(st.gana)}` : `${st.tiros} tiros`) : null });
   }
 };

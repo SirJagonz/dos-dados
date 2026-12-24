@@ -1,6 +1,7 @@
 // 05 · Villa Cuervo — tienta a la suerte sala a sala.
-import { h, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton, otra } from './comun.js';
+import { COL, caraDado, dado, h, ico, pieza, s } from '../util.js';
+import { aro, letra, mancha, marco, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, marcador, otra, pantalla, tirar, voz } from './comun.js';
 
 export const REJA = [[11, 4, 9], [6, 8, 10], [7, 12, 5]];
 export const NOMBRE = { 11: 'Dormitorio', 4: 'Desván', 9: 'Estudio', 6: 'Biblioteca', 8: 'Escalera', 10: 'Galería', 7: 'Salón', 12: 'Cripta', 5: 'Cocina' };
@@ -63,29 +64,26 @@ export default {
     return false;
   },
   render(root, st, api) {
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const sala = k => {
-      const fila = p => h('div', { class: 'vfila' }, Array.from({ length: LARGO[k] }, (_, i) => {
-        const hecho = i < (st.prog[p][k] || 0), punto = !hecho && p === st.turno && i < (st.prog[p][k] || 0) + (st.temp[k] || 0);
-        return h('span', { class: 'vcas', style: { borderColor: COL[p], background: hecho ? COL[p] : '#fff', color: COL[p] } }, punto ? '•' : '');
-      }));
-      const d = st.dueno[k];
-      return h('div', { class: 'vsala' + (d != null ? ' sellada' : ''), style: d != null ? { background: COL[d], color: '#fff' } : null }, h('b', {}, String(k)), h('small', {}, NOMBRE[k]), d != null ? h('span', { class: 'vsello' }, 'SELLO') : [fila(0), fila(1)]);
-    };
-    const partes = [marcador(api, [0, 1].map(i => `${sellos(st, i)} sellos · ${st.far[i]} faroles`)),
-      h('div', { class: 'vreja' }, REJA.flat().map(sala)),
-      h('div', { class: 'reloj', role: 'img', 'aria-label': `Reloj: ${st.reloj} de 16 cuartos de hora` }, Array.from({ length: 16 }, (_, i) => h('span', { class: i < st.reloj ? 'ido' : '' })), h('small', {}, `${20 + Math.floor(st.reloj / 4)}:${String((st.reloj % 4) * 15).padStart(2, '0')} · medianoche a las 00:00`))];
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 40), caraDado(st.d[1], 40), st.d.includes(1) ? null : h('b', {}, '= ' + (st.d[0] + st.d[1]))));
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fase === 'fin') partes.push(aviso(st.gana < 0 ? 'Empate.' : `${n(st.gana)} se queda con Villa Cuervo.`, 'fin'), otra(api));
-    else if (!api.puedo(st.turno)) partes.push(aviso(`Turno de ${n(st.turno)}.`));
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), t = st.turno, svg = lienzo('05', 344, 344, 'Villa Cuervo: nueve salas');
+    REJA.forEach((f, r) => f.forEach((k, c) => {
+      const x = 14 + c * 106, y = 70 + r * 88, d = st.dueno[k];
+      if (st.d && st.d[0] + st.d[1] === k && !st.d.includes(1)) svg.append(mancha(x, y, 104, 86, '#f2c84b', .4), tinta(marco(x + 1, y + 1, 102, 84), 3.2, '#e2803a'));
+      svg.append(s('circle', { cx: x + 15, cy: y + 15, r: 12.5, fill: '#fffdf6' }), tinta(aro(x + 15, y + 15, 12.5), 1.7), letra(x + 15, y + 21, k, 18, { titulo: true }), letra(x + 5, y + 81, NOMBRE[k], 11.5, { ancla: 'start' }));
+      if (d != null) { svg.append(mancha(x, y, 104, 86, COL[d], .3), pieza('sello' + d, x + 54, y + 45, 66)); return; }
+      for (const p of [0, 1]) for (let i = 0; i < LARGO[k]; i++) {
+        const X = x + 6 + i * 14.5, Y = y + 33 + p * 16, hecho = i < (st.prog[p][k] || 0), punto = !hecho && p === t && i < (st.prog[p][k] || 0) + (st.temp[k] || 0);
+        svg.append(mancha(X, Y, 11.5, 12, hecho ? COL[p] : '#fffdf6', 1), tinta(marco(X, Y, 11.5, 12), 1.7, COL[p])); if (punto) svg.append(tinta(`M${X + 2} ${Y + 2}l7.5 8M${X + 9.5} ${Y + 2}l-7.5 8`, 2.2, COL[p]));
+      }
+    }));
+    const cab = marcador(api, [0, 1].map(i => [ico(`sello${i}`, 21, 'Sellos'), sellos(st, i), ico('farol', 21, 'Faroles'), st.far[i]]), { centro: `${20 + Math.floor(st.reloj / 4) === 24 ? '00' : 20 + Math.floor(st.reloj / 4)}:${String((st.reloj % 4) * 15).padStart(2, '0')}` }), abajo = [];
+    if (st.fase === 'fin') abajo.push(voz(st.msg, st.gana < 0 ? 'Empate.' : `${n(st.gana)} se queda con Villa Cuervo.`, 'fin'), otra(api));
+    else if (!api.puedo(t)) abajo.push(habla(st.d, st.msg, `Turno de ${n(t)}.`));
     else {
-      const t = st.turno, tirar = () => api.envia({ t: 'tira', d: [dado(), dado()] }, t);
-      const faroles = st.far[t] > 0 && st.d ? [0, 1].map(i => boton(`Farol: repetir el ${st.d[i]}`, () => api.envia({ t: 'farol', i, r: dado() }, t))) : [];
-      if (st.fase === 'tira') partes.push(boton('Tirar 2 dados', tirar, 'primario'));
-      else if (st.fase === 'susto') partes.push(h('div', { class: 'fila' }, boton('Aceptar el susto', () => api.envia({ t: 'acepta' }, t), 'primario'), faroles));
-      else partes.push(h('div', { class: 'fila' }, boton('Plantarme', () => api.envia({ t: 'planta' }, t), 'primario'), boton('Volver a tirar', tirar), faroles));
+      const tira2 = () => api.envia({ t: 'tira', d: [dado(), dado()] }, t), faroles = st.far[t] > 0 && st.d ? fila([0, 1].map(i => boton([ico('farol', 25), `Repetir el ${st.d[i]}`], () => api.envia({ t: 'farol', i, r: dado() }, t), 'mini'))) : null;
+      if (st.fase === 'tira') abajo.push(voz(st.msg, 'Te toca. Un 1 despierta a la casa.'), tirar(2, tira2));
+      else if (st.fase === 'susto') abajo.push(h('div', { class: 'habla' }, ico('fantasma', 44), h('span', { class: 'dados' }, st.d.map(x => caraDado(x, 36))), voz('', st.msg)), boton('Aceptar el susto', () => api.envia({ t: 'acepta' }, t), 'primario'), faroles);
+      else abajo.push(habla(st.d, st.msg), fila(boton('Plantarme', () => api.envia({ t: 'planta' }, t), 'primario'), boton('Volver a tirar', tira2)), faroles);
     }
-    root.replaceChildren(...partes);
+    pantalla(root, { cab, tablero: svg, abajo, alto: 142, cartel: st.fase === 'fin' ? (st.gana < 0 ? 'Empate' : `Gana ${api.nombre(st.gana)}`) : null });
   }
 };

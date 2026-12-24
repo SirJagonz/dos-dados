@@ -1,6 +1,7 @@
 // 01 · La Cripta del Rey Hueco — incursión en solitario.
-import { h, s, dado, caraDado } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, dado, h, ico, pieza } from '../util.js';
+import { lateCaja, letra, mancha, marco, pulsa, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, pantalla, tira, tirar, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const SALAS = { 0: [1, 0, 'entrada', 'Entrada'], 1: [0, 1, 'cofre', 'Cofre'], 2: [1, 1, 'rata', 'Rata'], 3: [2, 1, 'trampa', 'Trampa'], 4: [3, 1, 'esqueleto', 'Esqueleto'],
@@ -51,7 +52,7 @@ function golpea(j, g, gu, critico) {
 const def = {
   n: 1,
   init: () => ({ sala: 0, prev: null, vida: 10, ant: 12, oro: 0, poc: 0, esp: false, esc: false, llave: false, vis: [0], fase: 'mueve', enem: null, d: null, msg: 'Bajas el primer peldaño.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? `Victoria · ${puntos(j)}` : 'Caído') : `Vida ${j.vida} · ${j.vis.length}/15 salas`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? `Victoria · ${puntos(j)}` : 'Caído') : `vida ${j.vida} · ${j.vis.length}/15`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'pocion') { if (!j.poc || j.vida >= 10) return false; j.poc--; j.vida = Math.min(10, j.vida + 4); j.msg = 'Bebes una poción: +4 de Vida.'; return true; }
@@ -80,41 +81,37 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const Q = 78, pos = k => [SALAS[k][0] * Q + 44, SALAS[k][1] * 66 + 34];
-    const svg = s('svg', { viewBox: '0 0 322 410', class: 'tablero', role: 'img', 'aria-label': 'Plano de la cripta' });
-    for (const [a, b] of PASOS) { const [x1, y1] = pos(a), [x2, y2] = pos(b); svg.append(s('path', { d: `M${x1} ${y1}L${x2} ${y2}`, stroke: '#111', 'stroke-width': a === 14 && b === 15 ? 2 : 5, 'stroke-dasharray': b === 15 && !j.llave ? '3 4' : null })); }
-    const puedo = !ctx.lectura && j.fase === 'mueve', vec = vecinas(j.sala);
-    for (const k of Object.keys(SALAS).map(Number)) {
-      const [x, y] = pos(k), vista = j.vis.includes(k), aqui = j.sala === k, ir = puedo && vec.includes(k) && (k !== 15 || j.llave), w = k === 15 ? 150 : 66;
-      svg.append(s('rect', { x: x - w / 2, y: y - 24, width: w, height: 48, rx: 6, fill: aqui ? '#111' : vista ? '#e9e6dd' : '#fff', stroke: '#111', 'stroke-width': ir ? 3.5 : 1.6, 'stroke-dasharray': ir ? '5 3' : null }),
-        s('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: aqui ? '#fff' : '#111' }, SALAS[k][3]));
-      if (k === 12 && !j.llave) svg.append(s('text', { x, y: y + 17, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: aqui ? '#fff' : '#111' }, 'guarda la llave'));
-      if (vista && !aqui && k) svg.append(s('text', { x, y: y + 17, 'text-anchor': 'middle', 'font-size': 9, fill: '#555' }, 'despejada'));
-      if (ir) svg.append(s('rect', { x: x - w / 2, y: y - 24, width: w, height: 48, fill: 'transparent', class: 'toca', onclick: () => ctx.envia({ t: 'mueve', a: k, r: dado() }) }));
-    }
-    const st = (t, v) => h('div', { class: 'dato' }, h('small', {}, t), h('b', {}, String(v)));
-    const partes = [h('div', { class: 'panel' }, st('Vida', j.vida), st('Antorchas', j.ant), st('Monedas', j.oro), st('Pociones', j.poc), st('Equipo', (j.esp ? 'E' : '') + (j.esc ? 'G' : '') + (j.llave ? 'L' : '') || '—')),
-      h('p', { class: 'nota' }, 'Equipo: E espada (+1 Golpe), G escudo (+1 Guardia), L llave del osario.'), svg];
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      const fila = [];
-      if (j.poc && j.vida < 10) fila.push(boton('Beber poción (+4)', () => ctx.envia({ t: 'pocion' })));
-      if (j.fase === 'combate') {
-        const [nom, arm, atq, , dan] = BICHOS[j.enem.tipo];
-        partes.push(h('div', { class: 'ultima' }, h('p', {}, h('b', {}, nom), ` · Armadura ${arm} · Ataque ${atq} · Daño ${dan} · le quedan ${j.enem.her} ${j.enem.her > 1 ? 'heridas' : 'herida'}`)));
-        if (j.d) {
-          const g = i => j.d[i] + (j.esp ? 1 : 0), gu = i => j.d[i] + (j.esc ? 1 : 0);
-          partes.push(h('div', { class: 'tirada' }, caraDado(j.d[0], 40), caraDado(j.d[1], 40), h('b', {}, 'Reparte: ¿qué dado es tu Golpe?')),
-            h('div', { class: 'fila' }, [0, 1].map(i => boton(`Golpe ${g(i)} · Guardia ${gu(1 - i)}`, () => ctx.envia({ t: 'reparte', g: i }), 'primario'))));
-        } else { fila.unshift(boton('Tirar 2 dados', () => ctx.envia({ t: 'tira', d: [dado(), dado()] }), 'primario')); fila.push(boton('Huir (−1 Vida)', () => ctx.envia({ t: 'huye' }))); }
-      } else {
-        if (j.sala === 11) fila.push(...[['pocion', 'Poción · 3', 3, false], ['espada', 'Espada · 5', 5, j.esp], ['escudo', 'Escudo · 5', 5, j.esc]].filter(q => j.oro >= q[2] && !q[3]).map(q => boton('Comprar ' + q[1], () => ctx.envia({ t: 'compra', q: q[0] }))));
-        partes.push(aviso(j.ant > 0 ? 'Toca una sala contigua para moverte (gasta 1 antorcha).' : 'Sin antorchas: cada movimiento te cuesta 1 de Vida.'));
+    const px = k => [45 + SALAS[k][0] * 84.7, 31 + SALAS[k][1] * 60], eq = (n, si, t) => { const i = ico(n, 25, t + (si ? '' : ' (no la tienes)')); if (!si) i.classList.add('apagado'); return i; };
+    const datos = tira([['corazon', j.vida, 'Vida', { alerta: j.vida <= 3 }], ['antorcha', j.ant, 'Luz', { alerta: !j.ant }], ['moneda', j.oro, 'Oro'], ['pocion', j.poc, 'Poción'], h('div', { class: 'dato' }, eq('espada', j.esp, 'Espada'), eq('escudo', j.esc, 'Escudo'), eq('llave', j.llave, 'Llave'))]);
+    const abajo = []; let svg;
+    if (j.fase === 'combate') {
+      const [nom, arm, atq, her, dan] = BICHOS[j.enem.tipo]; svg = lienzo('01-' + j.enem.tipo, 344, 300, nom);
+      svg.append(letra(172, 27, nom, 26, { titulo: true, halo: '#fffdf6' })); for (let i = 0; i < her; i++) svg.append(pieza('corazon', 172 + (i - (her - 1) / 2) * 26, 45, 23, i < j.enem.her ? {} : { opacity: .2 }));
+      [['Armadura', arm], ['Ataque', atq], ['Daño', dan]].forEach(([t, v], i) => { const x = 62 + i * 110; svg.append(mancha(x - 44, 270, 88, 25, '#fffdf6', .94), tinta(marco(x - 44, 270, 88, 25), 1.5), letra(x, 288, `${t} ${v}`, 16, { titulo: true })); });
+    } else {
+      svg = lienzo('01', 344, 364, 'Plano de la cripta'); const puedo = !ctx.lectura && j.fase === 'mueve', vec = vecinas(j.sala);
+      if (!j.llave) svg.append(pieza('candado', 194, 301, 24));
+      for (const k of Object.keys(SALAS).map(Number)) {
+        const [x, y] = px(k), w = k === 15 ? 150 : 75, vista = j.vis.includes(k), aqui = j.sala === k, ir = puedo && vec.includes(k) && (k !== 15 || j.llave);
+        if (vista && k && !aqui) svg.append(mancha(x - w / 2, y - 25, w, 50, '#fffdf6', .62), pieza('visto', x + w / 2 - 11, y - 14, 20));
+        svg.append(letra(x, y + 21.5, SALAS[k][3], 11.5, { halo: '#fffdf6' }));
+        if (ir) svg.append(lateCaja(x - w / 2, y - 25.5, w, 51, COL[0]), pulsa(x - w / 2 - 4, y - 29, w + 8, 58, () => ctx.envia({ t: 'mueve', a: k, r: dado() })));
+        if (aqui) svg.append(tinta(marco(x - w / 2 - 1, y - 26, w + 2, 52), 3.4, COL[ctx.asiento] || COL[0]), pieza('heroe', x + w / 2 - 12, y - 6, 40));
       }
-      if (fila.length) partes.push(h('div', { class: 'fila' }, fila));
     }
-    root.replaceChildren(...partes);
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(voz(j.msg, '', 'fin'), ctx.otra());
+    else {
+      const poc = j.poc && j.vida < 10 ? boton([ico('pocion', 28), '+4 Vida'], () => ctx.envia({ t: 'pocion' })) : null;
+      if (j.fase === 'combate') {
+        if (j.d) { const g = i => j.d[i] + (j.esp ? 1 : 0), gu = i => j.d[i] + (j.esc ? 1 : 0); abajo.push(habla(j.d, '', 'Reparte: un dado es tu Golpe y el otro, tu Guardia.'), fila([0, 1].map(i => boton(`Golpe ${g(i)} · Guardia ${gu(1 - i)}`, () => ctx.envia({ t: 'reparte', g: i }), 'primario')))); }
+        else abajo.push(voz(j.msg), fila(tirar(2, () => ctx.envia({ t: 'tira', d: [dado(), dado()] })), boton('Huir (−1 Vida)', () => ctx.envia({ t: 'huye' })), poc));
+      } else {
+        const tienda = j.sala === 11 ? [['pocion', 3, false], ['espada', 5, j.esp], ['escudo', 5, j.esc]].filter(q => j.oro >= q[1] && !q[2]).map(q => boton([ico(q[0], 28), `por ${q[1]}`], () => ctx.envia({ t: 'compra', q: q[0] }))) : [];
+        abajo.push(voz(j.msg, j.ant > 0 ? 'Toca una sala vecina.' : 'Sin antorchas: cada paso cuesta 1 de Vida.'), fila(tienda, poc));
+      }
+    }
+    pantalla(root, { datos, tablero: svg, abajo, alto: 98, cartel: j.fase === 'fin' ? (j.gana ? '¡El Rey ha caído!' : 'Te quedas abajo') : null });
   }
 };
 export default paralelo(def);

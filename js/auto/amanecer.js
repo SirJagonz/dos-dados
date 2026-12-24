@@ -1,6 +1,7 @@
 // 16 · Amanecer — doce horas, seis barricadas y un bosque que no deja de moverse.
-import { h, s, dado, caraDado } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, caraDado, dado, h, ico, pieza, s } from '../util.js';
+import { letra } from '../mano.js';
+import { boton, fila, habla, lienzo, pantalla, tira, tirar, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
@@ -26,7 +27,7 @@ function defiende(j, sector) { // un dado de defensa sobre un sector
 const def = {
   n: 16,
   init: () => ({ hora: 1, sup: 4, barr: [true, true, true, true, true, true], z: [], beng: 3, fase: 'aparecen', dd: [], da: null, msg: 'Hora 1. El bosque se mueve.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? `Amanece · ${puntos(j)}` : 'Caídos') : `Hora ${j.hora}/12 · ${j.sup} en pie`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? `Amanece · ${puntos(j)}` : 'Caídos') : `hora ${j.hora} · ${j.sup} en pie`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'aparecen') {
@@ -56,33 +57,31 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const svg = s('svg', { viewBox: '-160 -160 320 320', class: 'tablero cuadrado', role: 'img', 'aria-label': 'Cabaña en el centro y seis sectores con su barricada' });
-    const ui = ctx.ui, usar = j.fase === 'usa' && !ctx.lectura; if (!usar) ui.b = null;
+    const svg = lienzo('16', 344, 344, 'Cabaña en el centro y seis sectores de bosque'), ui = ctx.ui, usar = j.fase === 'usa' && !ctx.lectura;
+    if (!usar) { ui.b = false; ui.i = 0; } if (ui.i == null || ui.i >= j.dd.length) ui.i = 0;
+    const P = (r, a) => [172 + r * Math.cos(a * Math.PI / 180), 172 + r * Math.sin(a * Math.PI / 180)], q = p => p.map(v => v.toFixed(1)).join(' ');
     for (let k = 1; k <= 6; k++) {
-      const a0 = (k - 1) * 60 - 90 - 30, a1 = a0 + 60, am = (a0 + a1) / 2 * Math.PI / 180, p = (r, a) => `${(r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
-      const zs = j.z.filter(z => z.s === k).sort((x, y) => x.h - y.h), pronto = zs.some(z => z.h === j.hora + 1);
-      const d = `M${p(48, a0)}A48 48 0 0 1 ${p(48, a1)}L${p(155, a1)}A155 155 0 0 0 ${p(155, a0)}z`;
-      svg.append(s('path', { d, fill: pronto ? '#ffe9e6' : '#fff', stroke: '#111', 'stroke-width': 1.5 }),
-        s('path', { d: `M${p(56, a0 + 6)}A56 56 0 0 1 ${p(56, a1 - 6)}`, fill: 'none', stroke: '#111', 'stroke-width': j.barr[k - 1] ? 7 : 2, 'stroke-dasharray': j.barr[k - 1] ? null : '3 5' }),
-        s('text', { x: 138 * Math.cos(am), y: 138 * Math.sin(am) + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700 }, String(k)),
-        s('text', { x: 96 * Math.cos(am), y: 96 * Math.sin(am) + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#b00' }, zs.map(z => z.h).join(' ')));
-      if (usar && ui.b != null) svg.append(s('path', { d, fill: 'transparent', class: 'toca', onclick: () => { const i = ui.b; ui.b = null; ctx.envia({ t: 'usa', i, s: k }); } }));
+      const am = (k - 1) * 60 - 90, a0 = am - 30, a1 = am + 30, d = `M${q(P(50, a0))}A50 50 0 0 1 ${q(P(50, a1))}L${q(P(163, a1))}A163 163 0 0 0 ${q(P(163, a0))}z`, zs = j.z.filter(z => z.s === k).sort((x, y) => x.h - y.h);
+      if (zs.some(z => z.h === j.hora + 1)) svg.append(s('path', { d, fill: '#cb3f31', 'fill-opacity': .22 }));
+      if (j.da && j.fase === 'defiende' && j.da.includes(k)) svg.append(s('path', { d, fill: '#f2c84b', 'fill-opacity': .22 }));
+      const [bx, by] = P(66, am); svg.append(pieza('barricada', bx, by, 36, { rot: am + 90, ...(j.barr[k - 1] ? {} : { opacity: .17 }) }));
+      const porH = {}; for (const z of zs) (porH[z.h] = porH[z.h] || []).push(z);
+      for (const [hh, l] of Object.entries(porH)) l.forEach((z, i) => { const [x, y] = P(74 + Math.max(1, hh - j.hora) * 25, am + (i - (l.length - 1) / 2) * 20); svg.append(pieza('zombi', x, y, 34), s('circle', { cx: x + 12, cy: y - 11, r: 7.5, fill: +hh === j.hora + 1 ? '#cb3f31' : '#fffdf6', stroke: '#1e1a18', 'stroke-width': 1.3 }), letra(x + 12, y - 7, hh, 11, { color: +hh === j.hora + 1 ? '#fffdf6' : '#1e1a18' })); });
+      const [nx, ny] = P(153, am - 19); svg.append(s('circle', { cx: nx, cy: ny, r: 11, fill: '#fffdf6', stroke: '#1e1a18', 'stroke-width': 1.7 }), letra(nx, ny + 6, k, 17, { titulo: true }));
+      const suyo = usar && j.dd[ui.i] === k;
+      if (usar && (ui.b ? !suyo : suyo)) svg.append(s('g', { class: 'late' }, s('path', { d, fill: COL[0], 'fill-opacity': .14, stroke: COL[0], 'stroke-width': 3.4, 'stroke-linejoin': 'round' })), s('path', { d, fill: 'transparent', class: 'toca', onclick: () => { const i = ui.i; ui.b = false; ui.i = 0; ctx.envia({ t: 'usa', i, s: k }); } }));
     }
-    svg.append(s('circle', { cx: 0, cy: 0, r: 40, fill: '#111' }), s('text', { x: 0, y: -2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, 'CABAÑA'), s('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#fff' }, `${j.sup} en pie`));
-    const partes = [h('div', { class: 'panel' }, h('div', { class: 'dato' }, h('small', {}, 'Hora'), h('b', {}, `${j.hora}/12`)), h('div', { class: 'dato' }, h('small', {}, 'En pie'), h('b', {}, String(j.sup))), h('div', { class: 'dato' }, h('small', {}, 'Barricadas'), h('b', {}, String(j.barr.filter(Boolean).length))), h('div', { class: 'dato' }, h('small', {}, 'Bengalas'), h('b', {}, String(j.beng))), h('div', { class: 'dato' }, h('small', {}, 'En el bosque'), h('b', {}, String(j.z.length)))),
-      svg, h('p', { class: 'nota' }, 'Los números rojos son la hora a la que llega cada zombi. Arco grueso: barricada entera. Sector rosado: llega alguien la próxima hora.')];
-    if (j.da && j.fase !== 'aparecen') partes.push(h('div', { class: 'tirada' }, h('small', {}, 'Aparecieron en:'), ...j.da.map(x => caraDado(x, 26))));
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      if (j.fase === 'aparecen') partes.push(boton(`Aparecen: tirar ${j.hora >= 7 ? 3 : 2} dados`, () => ctx.envia({ t: 'aparecen', d: Array.from({ length: j.hora >= 7 ? 3 : 2 }, dado) }), 'primario'));
-      else if (j.fase === 'defiende') partes.push(boton('Defender: tirar 2 dados', () => ctx.envia({ t: 'defiende', d: [dado(), dado()] }), 'primario'));
-      else {
-        partes.push(h('div', { class: 'fila' }, j.dd.map((x, i) => boton(`Usar el ${x} en su sector`, () => ctx.envia({ t: 'usa', i, s: x }), 'primario'))));
-        if (j.beng > 0) partes.push(h('div', { class: 'fila' }, j.dd.map((x, i) => h('button', { class: 'btn mini' + (ui.b === i ? ' primario' : ''), type: 'button', onclick: () => { ui.b = ui.b === i ? null : i; ctx.redibuja(); } }, `Bengala con el ${x}`))), ui.b != null ? aviso('Toca en el dibujo el sector al que mandas ese dado.') : null);
-      }
+    const datos = tira([['luna', `${j.hora}/12`, 'Hora'], ['persona', j.sup, 'En pie', { alerta: j.sup <= 1 }], ['barricada', j.barr.filter(Boolean).length, 'Enteras'], ['bengala', j.beng, 'Bengalas'], ['zombi', j.z.length, 'Zombis']]), abajo = [];
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(voz(j.msg, '', 'fin'), ctx.otra());
+    else if (j.fase === 'aparecen') { const n = j.hora >= 7 ? 3 : 2; abajo.push(voz(j.msg), tirar(n, () => ctx.envia({ t: 'aparecen', d: Array.from({ length: n }, dado) }), `Aparecen: tirar ${n} dados`)); }
+    else if (j.fase === 'defiende') abajo.push(habla(j.da, j.msg), tirar(2, () => ctx.envia({ t: 'defiende', d: [dado(), dado()] }), 'Defender: tirar 2 dados'));
+    else {
+      const v = j.dd[ui.i];
+      abajo.push(h('div', { class: 'habla' }, h('span', { class: 'dados' }, j.dd.map((x, i) => h('button', { class: 'dadosel' + (ui.i === i ? ' sel' : ''), type: 'button', 'aria-label': `Usar el ${x}`, onclick: () => { ui.i = i; ui.b = false; ctx.redibuja(); } }, caraDado(x, 42)))), voz(j.msg, ui.b ? 'Bengala: toca el sector al que lo mandas.' : `Defiende el sector ${v}: tócalo.`)),
+        fila(boton(`Defender el ${v}`, () => { const i = ui.i; ui.i = 0; ctx.envia({ t: 'usa', i, s: v }); }, 'primario'), j.beng > 0 ? boton([ico('bengala', 28), ui.b ? 'Guardarla' : 'Otro sector'], () => { ui.b = !ui.b; ctx.redibuja(); }, ui.b ? 'elegido' : '') : null));
     }
-    root.replaceChildren(...partes.filter(Boolean));
+    pantalla(root, { datos, tablero: svg, abajo, alto: 104, cartel: j.fase === 'fin' ? (j.gana ? '¡Amanece!' : 'Nadie en pie') : null });
   }
 };
 export default paralelo(def);

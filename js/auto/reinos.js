@@ -1,6 +1,7 @@
 // 02 · Reinos de Tinta — cartografía a golpe de dado: una tirada común, un mapa por jugador.
-import { h, s } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, caraDado, h, ico, pieza, s } from '../util.js';
+import { mancha, marco, pulsa, tinta } from '../mano.js';
+import { boton, cambio, fila, lienzo, pantalla, tira, voz } from './comun.js';
 import { compartido } from './marcos.js';
 
 const N = 8, MONT = [[2, 1], [5, 2], [1, 5], [6, 5]];
@@ -35,23 +36,15 @@ export function puntua(g) {
 const libres = g => { const o = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x] === '.') o.push([x, y]); return o; };
 const tocaMont = (g, x, y) => vec(x, y).some(q => g[q[1]][q[0]] === 'M');
 
-const GLIFO = {
-  M: (x, y) => s('path', { d: `M${x - 12} ${y + 10}l12 -22 12 22z`, fill: '#111' }),
-  B: (x, y) => s('g', {}, s('circle', { cx: x, cy: y - 4, r: 8, fill: '#fff', stroke: '#111', 'stroke-width': 2 }), s('path', { d: `M${x} ${y + 4}v8`, stroke: '#111', 'stroke-width': 2.4 })),
-  C: (x, y) => s('path', { d: `M${x - 10} ${y - 6}h20M${x - 10} ${y}h20M${x - 10} ${y + 6}h20`, stroke: '#111', 'stroke-width': 1.8 }),
-  A: (x, y) => s('path', { d: `M${x - 11} ${y - 4}q5.5 -6 11 0t11 0M${x - 11} ${y + 5}q5.5 -6 11 0t11 0`, fill: 'none', stroke: '#111', 'stroke-width': 2 }),
-  V: (x, y) => s('path', { d: `M${x - 9} ${y + 10}v-11l9 -9 9 9v11z`, fill: '#fff', stroke: '#111', 'stroke-width': 2 }),
-  X: (x, y) => s('path', { d: `M${x - 8} ${y - 8}l16 16M${x + 8} ${y - 8}l-16 16`, stroke: '#111', 'stroke-width': 2.6 })
-};
-function mapa(g, { sel = [], toca = null, peq = false }) {
-  const Q = 40, svg = s('svg', { viewBox: `-2 -2 ${N * Q + 4} ${N * Q + 4}`, class: 'tablero cuadrado' + (peq ? ' peq' : ''), role: 'img', 'aria-label': 'Mapa de ocho por ocho casillas' });
+const DIBUJO = { B: ['bosque', 'bosque2'], C: ['campo', 'campo2'], A: ['agua', 'agua2'], V: ['aldea', 'aldea'], X: ['ceniza', 'ceniza'] }, FONDO = { B: '#a9c48a', V: '#dcd3a8' };
+function mapa(g, { sel = [], terr = null, toca = null, fuego = false }) {
+  const svg = lienzo('02', 344, 344, 'Mapa de ocho por ocho casillas');
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const c = g[y][x], on = sel.some(p => p[0] === x && p[1] === y);
-    svg.append(s('rect', { x: x * Q, y: y * Q, width: Q, height: Q, fill: on ? '#cfe0ff' : c === 'X' ? '#ddd' : '#fff', stroke: '#111', 'stroke-width': .8 }));
-    if (GLIFO[c]) svg.append(GLIFO[c](x * Q + Q / 2, y * Q + Q / 2));
-    if (toca && c === '.') svg.append(s('rect', { x: x * Q, y: y * Q, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => toca(x, y) }));
+    const c = g[y][x], X = 12 + x * 40, Y = 12 + y * 40, on = sel.some(p => p[0] === x && p[1] === y), d = on ? terr : c;
+    if (FONDO[d]) svg.append(mancha(X + 1, Y + 1, 38, 38, FONDO[d], on ? .5 : .9)); if (DIBUJO[d]) svg.append(pieza(DIBUJO[d][(x + y) % 2], X + 20, Y + 20, 'CAX'.includes(d) ? 39 : 37, on ? { opacity: .6 } : {}));
+    if (on) svg.append(tinta(marco(X + 1.5, Y + 1.5, 37, 37), 3, COL[0]));
+    if (toca && c === '.') { if (fuego) svg.append(s('circle', { cx: X + 20, cy: Y + 20, r: 4, fill: '#e2803a', 'pointer-events': 'none', class: 'late' })); svg.append(pulsa(X, Y, 40, 40, () => toca(x, y))); }
   }
-  svg.append(s('rect', { x: 0, y: 0, width: N * Q, height: N * Q, fill: 'none', stroke: '#111', 'stroke-width': 3 }));
   return svg;
 }
 
@@ -81,28 +74,27 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const partes = [], ui = ctx.ui, p = puntua(j.g), st = ctx.st;
-    if (ctx.d) partes.push(h('div', { class: 'tirada' }, ...ctx.d.map((x, i) => h('span', { class: 'dadoinfo' }, h('b', {}, String(x)), h('small', {}, `terreno: ${TERR[x].map(t => NOM[t]).join(' o ')} · forma: ${[, '1 casilla', '2 en línea', '3 en L', '3 en línea', 'cuadrado 2×2', 'T o S de 4'][x]}`)))));
-    const rival = ctx.yo != null ? st.j[1 - ctx.yo] : null;
+    const abajo = [], ui = ctx.ui, p = puntua(j.g), st = ctx.st, FNOM = [, 'una casilla', 'dos en línea', 'tres en L', 'tres en línea', 'un cuadrado', 'cuatro en T o en S'];
+    const datos = tira([['bosque', p.bos, 'Bosque'], ['campo', p.campo, 'Campo'], ['agua', p.rio, 'Río'], ['aldea', p.aldea, 'Aldea'], ['montana', p.mont, 'Monte'], ['ceniza', p.vac, 'Vacío']]);
+    const rival = ctx.yo != null ? st.j[1 - ctx.yo] : null, puedo = ctx.propia && !ctx.lectura;
     if (ctx.propia && ctx.dos && rival && rival.quema) {
-      partes.push(aviso(`¡Dobles! El dragón: toca la casilla que arde en el mapa de ${ctx.nombre(1 - ctx.yo)}.`, 'alerta'), mapa(rival.g, { toca: (x, y) => ctx.envia({ t: 'quema', x, y }), peq: true }));
+      pantalla(root, { datos, tablero: mapa(rival.g, { toca: (x, y) => ctx.envia({ t: 'quema', x, y }), fuego: true }), alto: 112, abajo: [h('div', { class: 'habla' }, ico('dragon', 58), voz('¡Dobles! Sale el dragón.', `Este es el mapa de ${ctx.nombre(1 - ctx.yo)}: toca la casilla libre que arde.`))] }); return;
     }
-    const puedo = ctx.propia && !ctx.lectura;
+    let svg;
     if (puedo && j.quema) {
-      if (ctx.dos) partes.push(aviso('¡Dobles! Tu rival está eligiendo qué casilla de tu mapa arde.'), mapa(j.g, {}));
-      else partes.push(aviso('¡Dobles! El dragón quema una casilla libre: tócala (junto a una montaña si se puede).', 'alerta'), mapa(j.g, { toca: (x, y) => ctx.envia({ t: 'quema', x, y }) }));
+      svg = mapa(j.g, ctx.dos ? {} : { toca: (x, y) => ctx.envia({ t: 'quema', x, y }), fuego: true });
+      abajo.push(h('div', { class: 'habla' }, ico('dragon', 58), voz('¡Dobles! Sale el dragón.', ctx.dos ? 'Tu rival está eligiendo qué casilla tuya arde.' : 'Toca la casilla libre que arde, junto a una montaña si se puede.')));
     } else if (puedo) {
       if (ui.ronda !== ctx.ronda) { ui.ronda = ctx.ronda; ui.f = 0; ui.sel = []; ui.t2 = null; }
       const forma = ctx.d[ui.f], terrs = TERR[ctx.d[1 - ui.f]]; if (!terrs.includes(ui.t2)) ui.t2 = terrs[0];
-      const ok = ui.sel.length > 0 && ORI[forma].has(norma(ui.sel));
-      partes.push(h('div', { class: 'fila' }, ctx.d[0] !== ctx.d[1] ? boton(`Cambiar: forma con el ${ctx.d[1 - ui.f]}`, () => { ui.f = 1 - ui.f; ui.sel = []; ctx.redibuja(); }) : null,
-        ...terrs.map(t => h('button', { class: 'btn' + (ui.t2 === t ? ' primario' : ''), type: 'button', onclick: () => { ui.t2 = t; ctx.redibuja(); } }, NOM[t]))),
-        aviso(`Forma del ${forma}, terreno ${NOM[ui.t2]}: toca las casillas (${ui.sel.length} elegidas).`),
-        mapa(j.g, { sel: ui.sel, toca: (x, y) => { const i = ui.sel.findIndex(q => q[0] === x && q[1] === y); if (i >= 0) ui.sel.splice(i, 1); else if (ui.sel.length < 4) ui.sel.push([x, y]); ctx.redibuja(); } }),
-        h('div', { class: 'fila' }, ok ? boton('Dibujar', () => { const c = ui.sel; ui.sel = []; ctx.envia({ t: 'dibuja', f: ui.f, t2: ui.t2, c }); }, 'primario') : null, boton('Pasar', () => ctx.envia({ t: 'pasa' }))));
-    } else partes.push(mapa(j.g, {}));
-    partes.push(h('p', { class: 'nota' }, `Bosques ${p.bos} · Campos ${p.campo} · Gran Río ${p.rio} · Aldeas ${p.aldea} · Montañas ${p.mont} · Vacías y ceniza ${p.vac} · Total ${p.total}`));
-    root.replaceChildren(...partes);
+      const ok = ui.sel.length > 0 && ORI[forma].has(norma(ui.sel)), IC = { B: 'bosque', C: 'campo', A: 'agua', V: 'aldea' };
+      const mini = s('svg', { viewBox: '-2 -2 52 34', width: 44, height: 29, 'aria-hidden': 'true' }, FORMAS[forma][0].map(([x, y]) => s('g', {}, mancha(x * 15, y * 15, 14, 14, { B: '#5d9068', C: '#e2b04a', A: '#8ec3cf', V: '#cc6243' }[ui.t2], .9), tinta(marco(x * 15, y * 15, 14, 14), 1.6))));
+      svg = mapa(j.g, { sel: ui.sel, terr: ui.t2, toca: (x, y) => { const i = ui.sel.findIndex(q => q[0] === x && q[1] === y); if (i >= 0) ui.sel.splice(i, 1); else if (ui.sel.length < 4) ui.sel.push([x, y]); ctx.redibuja(); } });
+      abajo.push(h('div', { class: 'habla' }, h('span', { class: 'dados' }, caraDado(ctx.d[ui.f], 34)), mini, voz('', `Dibuja ${FNOM[forma]} de ${NOM[ui.t2].toLowerCase()}: toca las casillas.`)),
+        fila(ctx.d[0] !== ctx.d[1] ? boton([cambio(), 'Dados'], () => { ui.f = 1 - ui.f; ui.sel = []; ctx.redibuja(); }, 'mini') : null, ...terrs.map(t => boton([ico(IC[t], 26), NOM[t]], () => { ui.t2 = t; ctx.redibuja(); }, 'mini' + (ui.t2 === t ? ' elegido' : '')))),
+        fila(h('button', { class: 'btn primario', type: 'button', disabled: !ok, onclick: () => { const c = ui.sel; ui.sel = []; ctx.envia({ t: 'dibuja', f: ui.f, t2: ui.t2, c }); } }, 'Dibujar'), boton('Pasar', () => ctx.envia({ t: 'pasa' }))));
+    } else { svg = mapa(j.g, {}); if (ctx.pie) abajo.push(ctx.pie); }
+    pantalla(root, { datos, tablero: svg, abajo, alto: 140, cartel: ctx.cartel });
   }
 };
 export default compartido(def);

@@ -1,6 +1,7 @@
 // 24 · La Gran Gira — On Tour: treinta pueblos, quince tiradas y una ruta que no puede bajar.
-import { h, s } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, ico, pieza, ruta, s } from '../util.js';
+import { aro, lateAro, lateCaja, letra, linea, pulsaAro, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, otra, pantalla } from './comun.js';
 import { compartido } from './marcos.js';
 
 const COMARCA = ['Valhondo', 'Riomayor', 'Peñalba', 'Campoazul', 'Sierraluna', 'Marantiga'], ESQ = ['TL', 'TR', 'BL', 'BR', 'C'];
@@ -46,26 +47,23 @@ const def = {
     return j.pend.length ? true : 'fin';
   },
   render(root, j, ctx) {
-    const W = 112, HH = 108, ui = ctx.ui, puedo = ctx.propia && !ctx.lectura && j.pend.length > 0, gira = mejorGira(j.m);
+    const W = 112, HH = 168, B2 = { TL: [25, 44], TR: [87, 39], BL: [23, 131], BR: [89, 135], C: [56, 87] }, ui = ctx.ui, puedo = ctx.propia && !ctx.lectura && j.pend.length > 0, gira = mejorGira(j.m);
     if (!puedo || ui.i == null || ui.i >= j.pend.length) ui.i = 0;
-    const ta = puedo ? j.pend[ui.i] : null, llena = ta && ta.k != null && libres(j, ta.k).length === 0;
-    const pos = p => { const kk = comarca(p), [x, y] = BASE[p.slice(1)]; return [4 + (kk % 3) * W + x, 4 + Math.floor(kk / 3) * HH + y]; };
-    const svg = s('svg', { viewBox: `0 0 ${3 * W + 8} ${2 * HH + 8}`, class: 'tablero', role: 'img', 'aria-label': 'Seis comarcas con cinco pueblos cada una unidos por carreteras' });
-    for (let kk = 0; kk < 6; kk++) svg.append(s('rect', { x: 4 + (kk % 3) * W + 3, y: 4 + Math.floor(kk / 3) * HH + 3, width: W - 6, height: HH - 6, rx: 8, fill: ta && ta.k === kk && !llena ? '#eef3ff' : '#fafafa', stroke: '#bbb', 'stroke-width': 1 }),
-      s('text', { x: 4 + (kk % 3) * W + W / 2, y: 4 + Math.floor(kk / 3) * HH + 13, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#666' }, `${kk + 1} · ${COMARCA[kk]}`));
+    const ta = puedo ? j.pend[ui.i] : null, llena = ta && ta.k != null && libres(j, ta.k).length === 0, pos = p => { const kk = comarca(p), [x, y] = B2[p.slice(1)]; return [4 + (kk % 3) * W + x, 4 + Math.floor(kk / 3) * HH + y]; }, svg = lienzo('24', 344, 344, 'Seis comarcas con cinco pueblos cada una unidos por carreteras');
+    for (let kk = 0; kk < 6; kk++) { const x = 4 + (kk % 3) * W, y = 4 + Math.floor(kk / 3) * HH; if (ta && ta.k === kk && !llena) svg.append(lateCaja(x + 4, y + 4, W - 8, HH - 8, COL[0], 3)); svg.append(letra(x + W / 2, y + 17, `${kk + 1} ${COMARCA[kk]}`, 13.5, { titulo: true })); }
     const enGira = (a, b) => { const i = gira.indexOf(a); return i >= 0 && (gira[i + 1] === b || gira[i - 1] === b); };
-    for (const [a, b] of ARISTAS) { const [x1, y1] = pos(a), [x2, y2] = pos(b), g = enGira(a, b); svg.append(s('path', { d: `M${x1} ${y1}L${x2} ${y2}`, stroke: g ? '#1d5bd8' : '#111', 'stroke-width': g ? 4 : 1.2 })); }
+    for (const [a, b] of ARISTAS) if (enGira(a, b)) svg.append(tinta(linea(...pos(a), ...pos(b), 1.4), 5, COL[ctx.asiento] || COL[0], { opacity: .85 }));
     for (const p of PUEBLOS) {
       const [x, y] = pos(p), v = j.m[p], ok = puedo && v == null && (ta.k == null || llena ? (llena ? comarca(p) !== ta.k : true) : comarca(p) === ta.k);
-      svg.append(s('circle', { cx: x, cy: y, r: 12.5, fill: v === 'X' ? '#ddd' : '#fff', stroke: gira.includes(p) ? '#1d5bd8' : '#111', 'stroke-width': ok ? 3 : gira.includes(p) ? 2.6 : 1.5, 'stroke-dasharray': ok ? '4 3' : null }));
-      if (v != null) svg.append(s('text', { x, y: y + 4.5, 'text-anchor': 'middle', 'font-size': v === '*' ? 17 : 12.5, 'font-weight': 700 }, v === '*' ? '★' : v === 'X' ? '✕' : String(v)));
-      if (ok) svg.append(s('circle', { cx: x, cy: y, r: 17, fill: 'transparent', class: 'toca', onclick: () => { const i = ui.i; ui.i = 0; ctx.envia({ t: 'pon', i, p }); } }));
+      if (gira.includes(p)) svg.append(s('circle', { cx: x, cy: y, r: 15, fill: '#fffdf6' }), tinta(aro(x, y, 15.5), 3, COL[ctx.asiento] || COL[0]));
+      if (v === '*') svg.append(pieza('estrellita', x, y, 26)); else if (v === 'X') svg.append(tinta(`M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14`, 2.8, '#8d3240')); else if (v != null) svg.append(letra(x, y + 7, v, 20, { titulo: true }));
+      if (ok) svg.append(lateAro(x, y, 16, COL[0], 3), pulsaAro(x, y, 21, () => { const i = ui.i; ui.i = 0; ctx.envia({ t: 'pon', i, p }); }));
     }
-    const partes = [];
-    if (puedo) partes.push(h('div', { class: 'fila' }, j.pend.map((t, i) => h('button', { class: 'btn' + (ui.i === i ? ' primario' : ''), type: 'button', onclick: () => { ui.i = i; ctx.redibuja(); } }, t.v === '*' ? '★ estrella' : `${t.v} → comarca ${t.k + 1}`))),
-      aviso(ta.k == null ? 'Dobles: dibuja una estrella en cualquier pueblo libre.' : llena ? `La comarca ${ta.k + 1} está llena: tacha un pueblo libre de otra.` : `Escribe el ${ta.v} en un pueblo libre de la comarca ${ta.k + 1} (${COMARCA[ta.k]}).`));
-    partes.push(svg, h('p', { class: 'nota' }, `Mejor gira ahora mismo: ${gira.length} pueblos (en azul). La ruta no repite pueblo y los números nunca bajan; la estrella vale lo que convenga.`));
-    root.replaceChildren(...partes);
+    const abajo = [];
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (puedo) abajo.push(habla(ctx.d, '', ta.k == null ? 'Dobles: una estrella en cualquier pueblo libre.' : llena ? `La comarca ${ta.k + 1} está llena: tacha un pueblo de otra.` : `Escribe el ${ta.v} en la comarca ${ta.k + 1}.`),
+      fila(j.pend.map((q, i) => boton(q.v === '*' ? [ico('estrellita', 28), 'Estrella'] : `El ${q.v} en ${COMARCA[q.k]}`, () => { ui.i = i; ctx.redibuja(); }, ui.i === i ? 'elegido' : ''))));
+    pantalla(root, { tablero: svg, abajo, alto: 98, cartel: ctx.cartel });
   }
 };
 export default compartido(def);

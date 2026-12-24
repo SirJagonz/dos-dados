@@ -1,6 +1,7 @@
 // 15 · La Sima — una sola lámpara para todos, basado en Deep Sea Adventure.
-import { h, s, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton, otra } from './comun.js';
+import { COL, dado, ico, pieza } from '../util.js';
+import { lateAro, letra, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, marcador, otra, pantalla, tira, voz } from './comun.js';
 
 export const VALOR = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 11, 12];
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6, paso = d => (d <= 2 ? 1 : d <= 4 ? 2 : 3), suma = a => a.reduce((x, y) => x + y, 0);
@@ -55,23 +56,16 @@ export default {
     return false;
   },
   render(root, st, api) {
-    const svg = s('svg', { viewBox: '0 0 340 330', class: 'tablero', role: 'img', 'aria-label': 'Sima de veinte repisas en zigzag bajo el campamento' });
-    const xy = p => { if (p === 0) return [170, 26]; const i = p - 1, f = Math.floor(i / 5), c = f % 2 ? 4 - (i % 5) : i % 5; return [42 + c * 64, 86 + f * 62]; };
-    let d = `M${xy(0).join(' ')}`; for (let p = 1; p <= 20; p++) d += 'L' + xy(p).join(' ');
-    svg.append(s('path', { d, fill: 'none', stroke: '#111', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }), s('rect', { x: 110, y: 8, width: 120, height: 34, fill: '#fff', stroke: '#111', 'stroke-width': 2 }), s('text', { x: 170, y: 30, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, 'CAMPAMENTO'));
-    for (let p = 1; p <= 20; p++) { const [x, y] = xy(p), hay = st.gema[p - 1]; svg.append(s('rect', { x: x - 24, y: y - 20, width: 48, height: 40, rx: 4, fill: hay ? '#fff' : '#ddd', stroke: '#111', 'stroke-width': 1.4 }), s('text', { x, y: y + 7, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: hay ? '#111' : '#999', 'text-decoration': hay ? null : 'line-through' }, String(VALOR[p - 1]))); }
-    [0, 1].forEach(i => { if (st.casa[i]) return; const [x, y] = xy(st.pos[i]); svg.append(s('circle', { cx: x + (i ? 15 : -15), cy: y - (st.pos[i] ? 16 : -22), r: 8, fill: COL[i], stroke: '#fff', 'stroke-width': 2.5 })); });
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : ''), t = st.turno;
-    const partes = [marcador(api, st.total.map(v => `${v} a salvo`)),
-      h('div', { class: 'panel' }, h('div', { class: 'dato' }, h('small', {}, 'Descenso'), h('b', {}, `${Math.min(st.desc, 3)}/3`)), h('div', { class: 'dato' }, h('small', {}, 'Luz'), h('b', {}, String(st.luz))),
-        ...[0, 1].map(i => h('div', { class: 'dato', style: { borderColor: COL[i], gridColumn: i ? 'span 2' : null } }, h('small', {}, st.casa[i] ? 'En el campamento' : `Mochila ${st.dir[i] < 0 ? '· sube' : '· baja'}`), h('b', { style: { color: COL[i] } }, st.moch[i].length ? st.moch[i].join('+') : '—')))), svg];
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 34), caraDado(st.d[1], 34), h('small', {}, '1–2 vale 1 · 3–4 vale 2 · 5–6 vale 3 · menos 1 por gema que cargues')));
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fase === 'fin') partes.push(aviso(st.gana < 0 ? 'Empate.' : `${n(st.gana)} saca más gemas a la superficie.`, 'fin'), otra(api, 'Otra expedición'));
-    else if (!api.puedo(t)) partes.push(aviso(`Turno de ${n(t)}.`));
-    else if (st.fase === 'rumbo') partes.push(h('div', { class: 'fila' }, boton(st.dir[t] > 0 ? 'Seguir bajando (tirar)' : 'Seguir subiendo (tirar)', () => api.envia({ t: 'avanza', gira: false, d: [dado(), dado()] }, t), 'primario'),
-      st.dir[t] > 0 && st.pos[t] > 0 ? boton('Dar media vuelta y subir (tirar)', () => api.envia({ t: 'avanza', gira: true, d: [dado(), dado()] }, t)) : null));
-    else partes.push(h('div', { class: 'fila' }, boton(`Recoger la gema de ${VALOR[st.pos[t] - 1]}`, () => api.envia({ t: 'recoge', si: true }, t), 'primario'), boton('Dejarla', () => api.envia({ t: 'recoge', si: false }, t))));
-    root.replaceChildren(...partes);
+    const svg = lienzo('15', 344, 330, 'Sima de veinte repisas en zigzag bajo el campamento'), t = st.turno, n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : '');
+    const xy = p => { if (p === 0) return [172, 34]; const i = p - 1, f = Math.floor(i / 5), c = f % 2 ? 4 - (i % 5) : i % 5; return [40 + c * 66, 96 + f * 64]; };
+    for (let p = 1; p <= 20; p++) { const [x, y] = xy(p), v = VALOR[p - 1], hay = st.gema[p - 1]; if (hay) svg.append(pieza('gema' + Math.floor((v - 1) / 3), x, y - 3, 34)); svg.append(letra(x, y + 28, v, 15, { titulo: true, color: hay ? '#1e1a18' : '#7c7064' })); }
+    if (st.fase === 'recoge') { const [x, y] = xy(st.pos[t]); svg.append(lateAro(x, y - 3, 21, COL[t])); }
+    [0, 1].forEach(i => { const cero = st.pos[i] === 0, [x, y] = st.casa[i] ? [i ? 128 : 60, 34] : xy(st.pos[i]), dx = cero && !st.casa[i] ? (i ? 14 : -14) : st.casa[i] ? 0 : (i ? 17 : -17); svg.append(pieza('espeleo' + i, x + dx, y - (cero ? 2 : 5), 38)); if (!cero) svg.append(tinta(st.dir[i] > 0 ? `M${x + dx + (i ? 17 : -17)} ${y - 14}v14m-4-5l4 5 4-5` : `M${x + dx + (i ? 17 : -17)} ${y}v-14m-4 5l4-5 4 5`, 2.4, COL[i])); });
+    const datos = tira([['lampara', st.luz, 'Luz', { alerta: st.luz <= 6 }], ['tienda', `${Math.min(st.desc, 3)}/3`, 'Descenso'], ...[0, 1].map(i => ['gema' + (i ? 3 : 1), suma(st.moch[i]), st.casa[i] ? 'a salvo' : `en ${st.moch[i].length} ${st.moch[i].length === 1 ? 'gema' : 'gemas'}`, { color: COL[i] }])]), abajo = [];
+    if (st.fase === 'fin') abajo.push(voz(st.msg, st.gana < 0 ? 'Empate.' : `${n(st.gana)} saca más gemas a la superficie.`, 'fin'), otra(api, 'Otra expedición'));
+    else if (!api.puedo(t)) abajo.push(habla(st.d, st.msg, `Turno de ${n(t)}.`));
+    else if (st.fase === 'rumbo') { const a = g => () => api.envia({ t: 'avanza', gira: g, d: [dado(), dado()] }, t); abajo.push(voz(st.msg, st.moch[t].length ? `Cargas ${st.moch[t].length}: gastas ${st.moch[t].length} de Luz y andas ${st.moch[t].length} menos.` : 'Te toca.'), fila(boton([ico('dados', 28), st.dir[t] > 0 ? 'Seguir bajando' : 'Seguir subiendo'], a(false), 'primario'), st.dir[t] > 0 && st.pos[t] > 0 ? boton('Dar la vuelta', a(true)) : null)); }
+    else { const v = VALOR[st.pos[t] - 1]; abajo.push(habla(st.d, st.msg, '¿La recoges? Pesa.'), fila(boton([ico('gema' + Math.floor((v - 1) / 3), 28), `Recoger la de ${v}`], () => api.envia({ t: 'recoge', si: true }, t), 'primario'), boton('Dejarla', () => api.envia({ t: 'recoge', si: false }, t)))); }
+    pantalla(root, { cab: marcador(api, st.total.map(v => `${v} a salvo`)), datos, tablero: svg, abajo, alto: 98, cartel: st.fase === 'fin' ? (st.gana < 0 ? 'Empate' : `Gana ${api.nombre(st.gana)}`) : null });
   }
 };

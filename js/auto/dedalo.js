@@ -1,6 +1,7 @@
 // 27 · Dédalo — tres laberintos lógicos al estilo de Robert Abbott.
-import { h, s } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, h, ico, pieza, s } from '../util.js';
+import { aro, lateCaja, letra, pulsa, tinta } from '../mano.js';
+import { boton, lienzo, pantalla, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const SALTOS = [[3, 2, 1, 1, 1], [4, 2, 4, 1, 4], [2, 1, 1, 1, 1], [3, 2, 2, 4, 3], [3, 1, 2, 2, 2]];
@@ -35,30 +36,18 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const L = LAB[j.lab], Q = Math.floor(320 / L.n), W = Q * L.n, enMeta = j.pos[0] === L.meta[0] && j.pos[1] === L.meta[1], puedo = !ctx.lectura && !enMeta, js = puedo ? jugadas(j) : jugadas(j);
-    const svg = s('svg', { viewBox: `-4 -4 ${W + 8} ${W + 8}`, class: 'tablero cuadrado', role: 'img', 'aria-label': L.nombre });
-    for (let y = 0; y < L.n; y++) for (let x = 0; x < L.n; x++) {
-      const X = x * Q, Y = y * Q, meta = x === L.meta[0] && y === L.meta[1], dest = !enMeta && js.find(q => q[0] === x && q[1] === y);
-      svg.append(s('rect', { x: X, y: Y, width: Q, height: Q, fill: meta ? '#111' : dest ? '#e6f0ff' : '#fff', stroke: j.lab === 1 ? '#ddd' : '#111', 'stroke-width': j.lab === 1 ? .5 : 1 }));
-      if (meta) svg.append(s('path', { d: `M${X + Q / 2 - 9} ${Y + Q / 2 - 6}q-7 -1 -7 -9 4 4 9 4zM${X + Q / 2 + 9} ${Y + Q / 2 - 6}q7 -1 7 -9 -4 4 -9 4zM${X + Q / 2 - 8} ${Y + Q / 2 - 7}h16l-2 13q-6 5 -12 0z`, fill: '#fff' }));
-      else if (j.lab === 0) svg.append(s('text', { x: X + Q / 2, y: Y + Q / 2 + 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700 }, String(SALTOS[y][x])));
-      else if (j.lab === 2) svg.append(s('path', { d: 'M0 -15l10 12h-6v17h-8v-17h-6z', transform: `translate(${X + Q / 2} ${Y + Q / 2}) rotate(${FLECHAS[y][x] * 45})`, fill: COLOR[y][x] ? '#111' : '#fff', stroke: '#111', 'stroke-width': 1.7 }));
-    }
-    if (j.lab === 1) {
-      let d = '';
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { if (x < 7 && !paso(x, y, x + 1, y)) d += `M${(x + 1) * Q} ${y * Q}v${Q}`; if (y < 7 && !paso(x, y, x, y + 1)) d += `M${x * Q} ${(y + 1) * Q}h${Q}`; }
-      svg.append(s('path', { d, stroke: '#111', 'stroke-width': 3, 'stroke-linecap': 'square' }), s('path', { d: `M${3 * Q} ${W}H0V0h${W}v${W}H${4 * Q}`, fill: 'none', stroke: '#111', 'stroke-width': 4 }));
-    } else svg.append(s('rect', { x: 0, y: 0, width: W, height: W, fill: 'none', stroke: '#111', 'stroke-width': 3 }));
-    const cx = j.pos[0] * Q + Q / 2, cy = j.pos[1] * Q + Q / 2;
-    svg.append(s('circle', { cx, cy, r: Q * .3, fill: 'none', stroke: '#1d5bd8', 'stroke-width': 4 }));
-    if (j.lab === 1) svg.append(s('path', { d: `M0 ${-Q * .44}l5 8h-10z`, transform: `translate(${cx} ${cy}) rotate(${j.h * 90})`, fill: '#1d5bd8' }));
-    if (puedo) for (const [x, y, r] of js) svg.append(s('rect', { x: x * Q, y: y * Q, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => ctx.envia({ t: 'ir', x, y, r }) }));
-    const REGLA = ['El número que pisas dice cuántas casillas exactas avanzas en línea recta: arriba, abajo, izquierda o derecha.', 'Puedes seguir recto o girar a la derecha. Nunca a la izquierda, nunca media vuelta. La flecha azul marca hacia dónde miras.', 'Avanza en la dirección de la flecha que pisas, las casillas que quieras, y detente sobre una flecha del otro color.'][j.lab];
-    const partes = [h('div', { class: 'tabs mini' }, [0, 1, 2].map(i => h('button', { class: 'tab', type: 'button', 'aria-selected': j.lab === i ? 'true' : 'false', disabled: ctx.lectura, onclick: () => ctx.envia({ t: 'lab', i }) }, ['I', 'II', 'III'][i] + (j.mejor[i] != null ? ' ✓' : '')))),
-      h('div', { class: 'roles' }, h('span', {}, L.nombre), h('span', {}, `${j.pasos} ${L.unidad} · Ariadna: ${L.par}` + (j.mejor[j.lab] != null ? ` · tu marca: ${j.mejor[j.lab]}` : ''))), svg, h('p', { class: 'nota' }, REGLA + ' Las casillas azuladas son adonde puedes ir ahora.')];
-    if (j.msg) partes.push(aviso(j.msg, enMeta ? 'fin' : ''));
-    if (!ctx.lectura) { if (!enMeta && !js.length) partes.push(aviso('Sin salida desde aquí.', 'alerta')); partes.push(boton(enMeta ? 'Repetir este laberinto' : 'Volver a la entrada', () => ctx.envia({ t: 'entrada' }))); }
-    root.replaceChildren(...partes);
+    const L = LAB[j.lab], Q = 320 / L.n, O = 12, enMeta = j.pos[0] === L.meta[0] && j.pos[1] === L.meta[1], puedo = !ctx.lectura && !enMeta, js = jugadas(j), svg = lienzo('27' + 'abc'[j.lab], 344, 344, L.nombre), cen = (x, y) => [O + (x + .5) * Q, O + (y + .5) * Q];
+    if (j.lab === 0) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (x !== 4 || y !== 4) { const [cx, cy] = cen(x, y); svg.append(letra(cx, cy + 14, SALTOS[y][x], 40, { titulo: true })); }
+    if (!enMeta) for (const [x, y] of js) { const [cx, cy] = cen(x, y); svg.append(lateCaja(cx - Q / 2 + 3, cy - Q / 2 + 3, Q - 6, Q - 6, COL[0], 3)); }
+    const [cx, cy] = cen(...j.pos), w = Math.min(Q * .82, 44), lado = j.lab !== 1 ? Q * .17 : 0;
+    svg.append(tinta(aro(cx, cy, Q * .43), 3, COL[ctx.asiento] || COL[0]), pieza('teseo', cx + lado, cy + lado, j.lab === 1 ? w * .95 : w * .8));
+    if (j.lab === 1) svg.append(s('path', { d: 'M0 -21l7 10h-14z', transform: `translate(${cx} ${cy}) rotate(${j.h * 90})`, fill: COL[0], stroke: '#fffdf6', 'stroke-width': 1.2 }));
+    if (puedo) for (const [x, y, r] of js) { const [a, b] = cen(x, y); svg.append(pulsa(a - Q / 2, b - Q / 2, Q, Q, () => ctx.envia({ t: 'ir', x, y, r }))); }
+    const REGLA = ['El número que pisas dice cuántas casillas saltas en línea recta.', 'Sigue recto o gira a la derecha; nunca a la izquierda ni media vuelta.', 'Avanza hacia donde apunta la flecha y para en una de otro color.'][j.lab], abajo = [];
+    const datos = h('div', { class: 'fila' }, [0, 1, 2].map(i => h('button', { class: 'btn mini' + (j.lab === i ? ' elegido' : ''), type: 'button', disabled: ctx.lectura, onclick: () => ctx.envia({ t: 'lab', i }) }, ['I', 'II', 'III'][i], j.mejor[i] != null ? [ico('visto', 20), String(j.mejor[i])] : null)));
+    if (ctx.pie) abajo.push(ctx.pie);
+    else abajo.push(voz(enMeta ? j.msg : REGLA, enMeta ? '' : !js.length ? 'Sin salida desde aquí.' : `Llevas ${j.pasos} ${L.unidad}; Ariadna lo hace en ${L.par}.`, !enMeta && !js.length ? 'alerta' : ''), boton(enMeta ? 'Repetir este laberinto' : 'Volver a la entrada', () => ctx.envia({ t: 'entrada' }), enMeta ? 'primario' : ''));
+    pantalla(root, { datos, tablero: svg, abajo, alto: 98, cartel: enMeta ? '¡El Minotauro!' : null });
   }
 };
 export default paralelo(def);

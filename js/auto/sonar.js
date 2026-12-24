@@ -1,6 +1,7 @@
 // 21 · Operación Sonar — hundir la flota con dados. Cada flota vive solo en el móvil de su comandante.
-import { h, s, COL, dado, caraDado, sha256, clave, azar } from '../util.js';
-import { marcador, aviso, boton, otra, necesitaRival } from './comun.js';
+import { azar, clave, dado, h, ico, lamina, pieza, s, sha256 } from '../util.js';
+import { lateCaja, letra, linea, marco, pulsa, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, marcador, necesitaRival, otra, pantalla, tirar, voz } from './comun.js';
 
 const ESLORAS = [3, 2, 2, 1], NOMBRES = ['Submarino', 'Destructor', 'Destructor', 'Boya espía'], TOTAL = 8;
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6, k = (r, c) => r + ',' + c;
@@ -72,51 +73,43 @@ export default {
   },
   render(root, st, api) {
     const yo = api.asiento, falta = necesitaRival(api), mio = api.priv.get(), ui = api.ui, n = i => api.nombre(i) + (yo === i ? ' (tú)' : '');
-    if (falta || yo == null) { root.replaceChildren(falta || aviso('Estás mirando: los dos puestos de mando están ocupados.')); return; }
+    if (falta || yo == null) { const p = lienzo(null, 320, 220, 'Portada'); p.append(lamina('p/21', 0, 0, 320, 220)); pantalla(root, { tablero: p, abajo: [falta || voz('', 'Estás mirando: los dos puestos de mando están ocupados.')] }); return; }
     const o = 1 - yo, t = st.turno;
     // respuestas automáticas de mi móvil: contestar a un disparo y enseñar la flota al final
     if (st.fase === 'resp' && t === o && mio.b && ui.resp !== JSON.stringify(st.pend)) { ui.resp = JSON.stringify(st.pend); const r = responde(mio.b, st.marc[yo], st.pend); setTimeout(() => api.envia({ t: 'resp', ...r }, yo), 0); }
     if (st.fase === 'fin' && !st.rev[yo] && mio.b && !ui.rev) { ui.rev = true; setTimeout(() => api.envia({ t: 'revela', b: mio.b, k: mio.k }, yo), 0); }
     if (st.fase !== 'fin') ui.rev = false;
-    const rejilla = (titulo, celda, toca) => {
-      const Q = 40, O = 20, svg = s('svg', { viewBox: `0 0 ${6 * Q + O + 2} ${6 * Q + O + 2}`, class: 'tablero cuadrado peq2', role: 'img', 'aria-label': titulo });
-      for (let i = 1; i <= 6; i++) svg.append(s('text', { x: O + (i - .5) * Q, y: 14, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, String(i)), s('text', { x: 8, y: O + (i - .5) * Q + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, String(i)));
-      for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) { const x = O + (c - 1) * Q, y = O + (r - 1) * Q, v = celda(r, c);
-        svg.append(s('rect', { x, y, width: Q, height: Q, fill: v.fondo || '#fff', stroke: '#111', 'stroke-width': 1 }));
-        if (v.marca === 't') svg.append(s('circle', { cx: x + Q / 2, cy: y + Q / 2, r: 9, fill: '#d43a2f' })); else if (v.marca === 'a') svg.append(s('circle', { cx: x + Q / 2, cy: y + Q / 2, r: 7, fill: 'none', stroke: '#111', 'stroke-width': 1.6 }));
-        if (toca && v.toca) svg.append(s('rect', { x, y, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => toca(r, c) })); }
-      return h('div', { class: 'mitad' }, h('small', {}, titulo), svg);
-    };
-    const partes = [marcador(api, [0, 1].map(i => `${st.toc[i]}/8 impactos`))];
+    const flota = (g, barcos, Q, O, op) => (barcos || []).filter(Boolean).forEach(b => { const p = b.map(x => x.split(',').map(Number)), cy = O + (p.reduce((a, q) => a + q[0], 0) / p.length - .5) * Q, cx = O + (p.reduce((a, q) => a + q[1], 0) / p.length - .5) * Q, ver = p.length > 1 && p[0][1] === p[1][1]; g.append(pieza('flota' + p.length, cx, cy, Q, { largo: p.length, rot: ver ? 90 : 0, opacity: op })); });
+    const marcas = (g, m, Q, O) => Object.entries(m).forEach(([kk, v]) => { const [r, c] = kk.split(',').map(Number); g.append(pieza(v === 't' ? 'explosion' : 'salpicadura', O + (c - .5) * Q, O + (r - .5) * Q, Q * (v === 't' ? .92 : .72))); });
+    const ejes = (g, claro) => { for (let i = 1; i <= 6; i++) g.append(letra(20 + (i - .5) * 40, 16, i, 15, { titulo: true, color: claro }), letra(11, 20 + (i - .5) * 40 + 5, i, 15, { titulo: true, color: claro })); };
+    const marc = marcador(api, [0, 1].map(i => [ico('explosion', 20), `${st.toc[i]}/8`, st.fase === 'coloca' ? '' : [ico('misil', 20, 'Misiles'), st.mis[i]]]));
     if (st.fase === 'coloca') {
-      if (st.listo[yo]) partes.push(aviso('Flota lista. Esperando al otro comandante…'), rejilla('Tu flota', (r, c) => ({ fondo: mio.b && mio.b.flat().includes(k(r, c)) ? COL[yo] : '#fff' })));
+      const svg = lienzo('21b', 266, 266, 'Tu flota'), abajo = []; ejes(svg, '#fffdf6'); ui.b = ui.b || []; ui.hor = ui.hor ?? true; const i = ui.b.length;
+      if (st.listo[yo]) { flota(svg, mio.b, 40, 20); abajo.push(voz('Flota en posición.', 'Esperando al otro comandante…')); }
       else {
-        ui.b = ui.b || []; ui.hor = ui.hor ?? true; const i = ui.b.length;
-        const cabe = (r, c) => { if (i >= 4) return false; const cs = Array.from({ length: ESLORAS[i] }, (_, j) => (ui.hor ? [r, c + j] : [r + j, c])); return cs.every(([a, b]) => d6(a) && d6(b) && !ui.b.flat().some(x => { const [p, q] = x.split(',').map(Number); return Math.abs(p - a) <= 1 && Math.abs(q - b) <= 1; })); };
-        partes.push(aviso(i < 4 ? `Coloca: ${NOMBRES[i]} (${ESLORAS[i]} ${ESLORAS[i] > 1 ? 'casillas' : 'casilla'}). Toca dónde empieza; los barcos no pueden tocarse.` : 'Flota completa.'),
-          rejilla('Tu flota (solo la ves tú)', (r, c) => ({ fondo: ui.b.flat().includes(k(r, c)) ? COL[yo] : cabe(r, c) ? '#eef3ff' : '#fff', toca: cabe(r, c) }), (r, c) => { ui.b.push(Array.from({ length: ESLORAS[i] }, (_, j) => (ui.hor ? k(r, c + j) : k(r + j, c)))); api.redibuja(); }),
-          h('div', { class: 'fila' }, i < 4 ? boton(ui.hor ? 'En horizontal (cambiar)' : 'En vertical (cambiar)', () => { ui.hor = !ui.hor; api.redibuja(); }) : null, boton('Al azar', () => { ui.b = flotaAlAzar(); api.redibuja(); }), ui.b.length ? boton('Borrar', () => { ui.b = []; api.redibuja(); }) : null,
+        const celdas = (r, c) => Array.from({ length: ESLORAS[i] }, (_, q) => (ui.hor ? [r, c + q] : [r + q, c]));
+        const cabe = (r, c) => i < 4 && celdas(r, c).every(([a, b]) => d6(a) && d6(b) && !ui.b.flat().some(x => { const [p, q] = x.split(',').map(Number); return Math.abs(p - a) <= 1 && Math.abs(q - b) <= 1; }));
+        for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) if (cabe(r, c)) { const x = 20 + (c - 1) * 40, y = 20 + (r - 1) * 40; svg.append(s('circle', { cx: x + 20, cy: y + 20, r: 5, fill: '#fffdf6', 'fill-opacity': .8 }), pulsa(x, y, 40, 40, () => { ui.b.push(celdas(r, c).map(q => k(...q))); api.redibuja(); })); }
+        flota(svg, ui.b, 40, 20);
+        abajo.push(h('div', { class: 'habla' }, i < 4 ? ico('flota' + ESLORAS[i], 44) : ico('visto', 40), voz(i < 4 ? `${NOMBRES[i]}, de ${ESLORAS[i]} ${ESLORAS[i] > 1 ? 'casillas' : 'casilla'}.` : 'Flota completa.', i < 4 ? 'Toca dónde empieza. No pueden tocarse.' : '¿Lista?')),
+          fila(i < 4 && ESLORAS[i] > 1 ? boton(ui.hor ? 'Tumbado' : 'De pie', () => { ui.hor = !ui.hor; api.redibuja(); }) : null, boton('Al azar', () => { ui.b = flotaAlAzar(); api.redibuja(); }), ui.b.length ? boton('Borrar', () => { ui.b = []; api.redibuja(); }) : null,
             i === 4 && flotaValida(ui.b) ? boton('Flota lista', () => { const kk = clave(); api.priv.set({ b: ui.b, k: kk }); api.envia({ t: 'listo', h: sha256(kk + JSON.stringify(ui.b)) }, yo); ui.b = null; }, 'primario') : null));
       }
-      root.replaceChildren(...partes); return;
+      pantalla(root, { cab: marc, tablero: svg, abajo, alto: 98 }); return;
     }
-    const apunta = st.fase === 'tira' && t === yo && st.mis[yo] > 0 && ui.misil;
-    partes.push(h('div', { class: 'mitades' },
-      rejilla('Rastreo del rival', (r, c) => ({ marca: st.marc[o][k(r, c)], toca: apunta, fondo: st.pend && t === yo && st.pend.c && st.pend.c.some(q => q[0] === r && q[1] === c) ? '#fff3c4' : '#fff' }), (r, c) => { ui.misil = false; api.envia({ t: 'misil', r, c }, yo); }),
-      rejilla('Tu flota', (r, c) => ({ fondo: mio.b && mio.b.flat().includes(k(r, c)) ? COL[yo] : '#fff', marca: st.marc[yo][k(r, c)] }))));
-    if (st.son[yo].length) partes.push(h('p', { class: 'nota' }, 'Sónar: ' + st.son[yo].join(' · ')));
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 36), caraDado(st.d[1], 36)));
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fase === 'fin') {
-      partes.push(aviso(`${n(st.gana)} hunde la flota rival.`, 'fin'));
-      if (st.rev[o]) partes.push(rejilla(`La flota de ${api.nombre(o)}` + (st.rev[o].ok ? '' : ' (no coincide con la declarada)'), (r, c) => ({ fondo: st.rev[o].b.flat().includes(k(r, c)) ? COL[o] : '#fff', marca: st.marc[o][k(r, c)] })));
-      partes.push(otra(api));
-    } else if (st.fase === 'resp') partes.push(aviso(t === yo ? 'Esperando el parte del rival…' : 'Tu sala de máquinas responde…'));
-    else if (t !== yo) partes.push(aviso(`Turno de ${n(t)}.`));
-    else if (st.fase === 'tira') partes.push(h('div', { class: 'fila' }, boton('Tirar 2 dados', () => api.envia({ t: 'tira', d: [dado(), dado()] }, yo), 'primario'), st.mis[yo] > 0 ? h('button', { class: 'btn' + (ui.misil ? ' primario' : ''), type: 'button', onclick: () => { ui.misil = !ui.misil; api.redibuja(); } }, `Misil (${st.mis[yo]})`) : null), ui.misil ? aviso('Misil: toca cualquier casilla del rastreo.') : null);
-    else partes.push(aviso('Torpedo (una de las dos casillas) o sónar (cuántas casillas con barco hay en una línea).'),
-      h('div', { class: 'fila' }, [0, 1].map(f => boton(`Torpedo: fila ${st.d[1 - f]}, columna ${st.d[f]}`, () => api.envia({ t: 'torpedo', f }, yo), 'primario'))),
-      h('div', { class: 'fila' }, [0, 1].flatMap(i => [['f', 'fila'], ['c', 'columna']].map(([tp, nom]) => boton(`Sónar: ${nom} ${st.d[i]}`, () => api.envia({ t: 'sonar', i, tp }, yo), 'mini')))));
-    root.replaceChildren(...partes.filter(Boolean));
+    const svg = lienzo(null, 266, 352, 'Rastreo del rival y tu flota'), apunta = st.fase === 'tira' && t === yo && st.mis[yo] > 0 && ui.misil, abajo = [];
+    svg.append(lamina('t/21a', 0, 0, 266, 266)); ejes(svg, '#fffdf6'); if (st.fase === 'fin' && st.rev[o]) flota(svg, st.rev[o].b, 40, 20, .85); marcas(svg, st.marc[o], 40, 20);
+    if (st.pend && t === yo && st.pend.c) for (const [r, c] of st.pend.c) svg.append(lateCaja(20 + (c - 1) * 40, 20 + (r - 1) * 40, 40, 40, '#f2c84b'));
+    if (st.fase === 'elige' && t === yo) for (const f of [0, 1]) { const r = st.d[1 - f], c = st.d[f]; svg.append(lateCaja(21 + (c - 1) * 40, 21 + (r - 1) * 40, 38, 38, '#f2c84b', 3.2), pulsa(20 + (c - 1) * 40, 20 + (r - 1) * 40, 40, 40, () => api.envia({ t: 'torpedo', f }, yo))); }
+    if (apunta) for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) svg.append(pulsa(20 + (c - 1) * 40, 20 + (r - 1) * 40, 40, 40, () => { ui.misil = false; api.envia({ t: 'misil', r, c }, yo); }));
+    if (apunta) svg.append(tinta(marco(20, 20, 240, 240), 4, '#f2c84b', { class: 'late' }));
+    const g = s('g', { transform: 'translate(2 271) scale(.3)' }, lamina('t/21b', 0, 0, 266, 266)); flota(g, mio.b, 40, 20, 1); marcas(g, st.marc[yo], 40, 20); svg.append(g, letra(90, 284, 'Tu flota', 15, { titulo: true, ancla: 'start' }));
+    const sons = st.son[yo].slice(-6); if (sons.length) { svg.append(pieza('sonar_', 104, 316, 26)); sons.forEach((x, i) => svg.append(letra(124 + (i % 2) * 70, 304 + Math.floor(i / 2) * 17, x.replace('Columna', 'Col.'), 14, { ancla: 'start' }))); } else svg.append(pieza('submarino', 222, 312, 66), letra(90, 306, 'A flote y en silencio.', 13, { ancla: 'start' }));
+    if (st.fase === 'fin') abajo.push(voz(st.msg + (st.rev[o] && !st.rev[o].ok ? ' Ojo: la flota enseñada no coincide con la declarada.' : ''), `${n(st.gana)} hunde la flota rival.`, 'fin'), otra(api));
+    else if (st.fase === 'resp') abajo.push(habla(st.d, '', t === yo ? 'Esperando el parte del rival…' : 'Tu sala de máquinas responde…'));
+    else if (t !== yo) abajo.push(habla(st.d, st.msg, `Turno de ${n(t)}.`));
+    else if (st.fase === 'tira') abajo.push(voz(st.msg, ui.misil ? 'Misil: toca cualquier casilla del radar.' : 'Te toca.'), fila(tirar(2, () => api.envia({ t: 'tira', d: [dado(), dado()] }, yo)), st.mis[yo] > 0 ? boton([ico('misil', 28), `Misil (${st.mis[yo]})`], () => { ui.misil = !ui.misil; api.redibuja(); }, ui.misil ? 'elegido' : '') : null));
+    else abajo.push(habla(st.d, '', 'Toca una de las dos casillas para el torpedo, o pregunta con el sónar:'), fila((st.d[0] === st.d[1] ? [0] : [0, 1]).flatMap(i => [['f', 'Fila'], ['c', 'Col.']].map(([tp, nom]) => boton(`${nom} ${st.d[i]}`, () => api.envia({ t: 'sonar', i, tp }, yo))))));
+    pantalla(root, { cab: marc, tablero: svg, abajo, alto: 98, cartel: st.fase === 'fin' ? `Gana ${api.nombre(st.gana)}` : null });
   }
 };

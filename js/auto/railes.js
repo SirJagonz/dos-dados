@@ -1,6 +1,7 @@
 // 09 · Raíles del Oeste — 30 Rails: treinta tramos para unir cuatro estaciones con la mina.
-import { h, s } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, caraDado, h, ico, pieza, s } from '../util.js';
+import { letra, mancha, marco, pulsa, tinta } from '../mano.js';
+import { boton, cambio, fila, lienzo, pantalla, tira, voz } from './comun.js';
 import { compartido } from './marcos.js';
 
 const MONT = ['1,4', '2,1', '3,5', '5,2', '6,6'], MINA = '4,3', EST = [['N', 1, 2, 0], ['E', 3, 6, 1], ['S', 6, 5, 2], ['O', 4, 1, 3]]; // nombre, fila, columna, lado por el que sale
@@ -47,35 +48,28 @@ const def = {
     j.g[a.r + ',' + a.c] = { p, rot: a.rot }; return 'fin';
   },
   render(root, j, ctx) {
-    const Q = 50, O = 26, ui = ctx.ui, puedo = ctx.propia && !ctx.lectura, pt = puntua(j);
+    const Q = 50, O = 22, ui = ctx.ui, puedo = ctx.propia && !ctx.lectura, pt = puntua(j);
     if (puedo && ui.ronda !== ctx.ronda) { ui.ronda = ctx.ronda; ui.f = 0; ui.rot = 0; ui.cel = null; ui.din = false; ui.p = 1; }
-    const tramo = puedo ? ctx.d[ui.f] : null, pos = puedo ? ctx.d[1 - ui.f] : null, pieza = tramo === 6 ? ui.p : tramo, llena = puedo && lineaLlena(j, pos);
-    const svg = s('svg', { viewBox: `0 0 ${6 * Q + 2 * O} ${6 * Q + 2 * O}`, class: 'tablero cuadrado', role: 'img', 'aria-label': 'Mapa de seis por seis con montañas, mina y cuatro estaciones' });
-    for (let k = 1; k <= 6; k++) svg.append(s('text', { x: O + (k - .5) * Q, y: 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#777' }, String(k)), s('text', { x: 8, y: O + (k - .5) * Q + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#777' }, String(k)));
+    const tramo = puedo ? ctx.d[ui.f] : null, pos = puedo ? ctx.d[1 - ui.f] : null, pz = tramo === 6 ? ui.p : tramo, llena = puedo && lineaLlena(j, pos);
+    const svg = lienzo('09', 344, 344, 'Mapa de seis por seis con montañas, mina y cuatro estaciones'), cen = (r, c) => [O + (c - .5) * Q, O + (r - .5) * Q];
+    for (let k = 1; k <= 6; k++) svg.append(letra(cen(1, k)[0] + (k === 2 ? 18 : 0), 17, k, 14, { titulo: true, color: k === pos ? COL[0] : '#5a3a20' }), letra(10, cen(k, 1)[1] + (k === 4 ? 20 : 5), k, 14, { titulo: true, color: k === pos ? COL[0] : '#5a3a20' }));
     for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) {
-      const x = O + (c - 1) * Q, y = O + (r - 1) * Q, k = r + ',' + c, ok = puedo && libre(j, r, c) && (ui.din || llena || r === pos || c === pos), sel = puedo && ui.cel === k;
-      svg.append(s('rect', { x, y, width: Q, height: Q, fill: sel ? '#cfe0ff' : ok ? '#f3f7ff' : '#fff', stroke: '#111', 'stroke-width': 1 }));
-      if (MONT.includes(k)) svg.append(s('path', { d: `M${x + 8} ${y + Q - 10}l${Q / 2 - 8} -${Q - 22} ${Q / 2 - 8} ${Q - 22}z`, fill: '#111' }));
-      else if (k === MINA) svg.append(s('rect', { x: x + 9, y: y + 9, width: Q - 18, height: Q - 18, fill: '#111' }), s('text', { x: x + Q / 2, y: y + Q / 2 + 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff' }, 'MINA'));
-      else if (j.g[k]) dibuja(svg, j.g[k], x, y, Q);
-      else if (sel) dibuja(svg, { p: pieza, rot: ui.rot }, x, y, Q, '#1d5bd8');
-      if (ok) svg.append(s('rect', { x, y, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => { ui.cel = k; ctx.redibuja(); } }));
+      const [cx, cy] = cen(r, c), k = r + ',' + c, ok = puedo && libre(j, r, c) && (ui.din || llena || r === pos || c === pos), sel = puedo && ui.cel === k;
+      if (j.g[k]) svg.append(pieza('via' + j.g[k].p, cx, cy, Q, { rot: j.g[k].rot * 90 }));
+      if (ok) svg.append(mancha(cx - 24, cy - 24, 48, 48, COL[0], sel ? .3 : .13));
+      if (sel) svg.append(pieza('via' + pz, cx, cy, Q, { rot: ui.rot * 90 }), tinta(marco(cx - 24, cy - 24, 48, 48), 3, COL[0]));
+      if (ok) svg.append(pulsa(cx - 25, cy - 25, Q, Q, () => { if (ui.cel === k) ui.rot = (ui.rot + 1) % 4; else ui.cel = k; ctx.redibuja(); }));
     }
-    for (const [nom, r, c, lado] of EST) { const x = O + (c - .5) * Q + DELTA[lado][1] * (Q / 2 + 13), y = O + (r - .5) * Q + DELTA[lado][0] * (Q / 2 + 13); svg.append(s('rect', { x: x - 11, y: y - 11, width: 22, height: 22, fill: '#fff', stroke: '#111', 'stroke-width': 2.5 }), s('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, nom)); }
-    const partes = [];
-    if (puedo) {
-      partes.push(h('div', { class: 'tirada' }, h('span', { class: 'dadoinfo' }, h('b', {}, String(tramo)), h('small', {}, 'Tramo: ' + NOMBRE[tramo])), h('span', { class: 'dadoinfo' }, h('b', {}, String(pos)), h('small', {}, llena ? 'Fila y columna llenas: donde quieras' : `Posición: fila ${pos} o columna ${pos}`))),
-        h('div', { class: 'fila' }, ctx.d[0] !== ctx.d[1] ? boton('Intercambiar dados', () => { ui.f = 1 - ui.f; ui.cel = null; ctx.redibuja(); }) : null, boton('Girar', () => { ui.rot = (ui.rot + 1) % 4; ctx.redibuja(); }),
-          j.din > 0 ? h('button', { class: 'btn' + (ui.din ? ' primario' : ''), type: 'button', onclick: () => { ui.din = !ui.din; ui.cel = null; ctx.redibuja(); } }, `Dinamita (${j.din})`) : null,
-          ...(tramo === 6 ? [1, 2, 3, 4, 5].map(p => h('button', { class: 'btn mini' + (ui.p === p ? ' primario' : ''), type: 'button', onclick: () => { ui.p = p; ctx.redibuja(); } }, NOMBRE[p])) : [])));
+    for (const [nom, r, c, lado] of EST) { const [cx, cy] = cen(r, c); svg.append(letra(cx + DELTA[lado][1] * 37, cy + DELTA[lado][0] * 37 + 5, nom, 15, { titulo: true, color: '#fffdf6' })); }
+    const abajo = [], datos = tira([['bocamina', `${pt.conMina} ×4`, 'Unidas a la mina'], ['estacion', `${pt.parejas} ×2`, 'Parejas unidas'], ['dinamita', j.din, 'Dinamita']]);
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (puedo) {
+      const [r, c] = ui.cel ? ui.cel.split(',').map(Number) : [0, 0], giro = ico('via' + pz, 34); giro.style.transform = `rotate(${ui.rot * 90}deg)`;
+      abajo.push(tramo === 6 ? fila([1, 2, 3, 4, 5].map(p => boton(ico('via' + p, 32, NOMBRE[p]), () => { ui.p = p; ctx.redibuja(); }, 'mini' + (ui.p === p ? ' elegido' : '')))) : voz('', ui.cel ? 'Toca otra vez la casilla para girar el tramo.' : `${NOMBRE[tramo]}: ` + (llena ? 'donde quieras.' : `en la fila o la columna ${pos}.`)),
+        fila(ctx.d[0] !== ctx.d[1] ? boton([caraDado(tramo, 25), cambio(), caraDado(pos, 25)], () => { ui.f = 1 - ui.f; ui.cel = null; ctx.redibuja(); }, 'mini') : null, boton([giro, 'Girar'], () => { ui.rot = (ui.rot + 1) % 4; ctx.redibuja(); }, 'mini'), j.din > 0 ? boton([ico('dinamita', 26), 'Libre'], () => { ui.din = !ui.din; ui.cel = null; ctx.redibuja(); }, 'mini' + (ui.din ? ' elegido' : '')) : null),
+        h('button', { class: 'btn primario', type: 'button', disabled: !ui.cel, onclick: () => { const act = { t: 'pon', f: ui.f, r, c, p: ui.p, rot: ui.rot, din: ui.din && r !== pos && c !== pos }; ui.cel = null; ctx.envia(act); } }, ui.cel ? 'Colocar el tramo' : 'Toca una casilla azul'));
     }
-    partes.push(svg);
-    if (puedo) {
-      const [r, c] = ui.cel ? ui.cel.split(',').map(Number) : [0, 0];
-      partes.push(ui.cel ? boton('Colocar el tramo', () => { const act = { t: 'pon', f: ui.f, r, c, p: ui.p, rot: ui.rot, din: ui.din && r !== pos && c !== pos }; ui.cel = null; ctx.envia(act); }, 'primario') : aviso('Toca una casilla marcada; gira el tramo antes de colocarlo.'));
-    }
-    partes.push(h('p', { class: 'nota' }, `Estaciones unidas a la mina: ${pt.conMina} (×4) · Parejas de estaciones unidas: ${pt.parejas} (×2) · Total ${pt.total}`));
-    root.replaceChildren(...partes);
+    pantalla(root, { datos, tablero: svg, abajo, alto: 130, cartel: ctx.cartel });
   }
 };
 export default compartido(def);

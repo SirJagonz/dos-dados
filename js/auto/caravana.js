@@ -1,6 +1,7 @@
 // 23 · Caravana — dieciocho etapas de desierto en doce días.
-import { h, s, dado, caraDado } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, dado, h, ico, pieza } from '../util.js';
+import { aro, letra, tinta } from '../mano.js';
+import { boton, fila, habla, lienzo, pantalla, tira, tirar, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
@@ -21,7 +22,7 @@ function finDia(j) {
 const def = {
   n: 23,
   init: () => ({ etapa: 0, ini: 0, dia: 1, agua: 6, cam: 4, merc: 6, fase: 'marcha', d: null, msg: 'Día 1. Dieciocho etapas por delante.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? `Llega · ${puntos(j)}` : 'Perdida') : `Etapa ${j.etapa}/18 · día ${j.dia}`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? `Llega · ${puntos(j)}` : 'Perdida') : `${j.etapa}/18 · día ${j.dia}`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'marcha') {
@@ -54,23 +55,16 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const svg = s('svg', { viewBox: '0 0 342 96', class: 'tablero', role: 'img', 'aria-label': 'Ruta de dieciocho etapas con oasis en la sexta y la duodécima' });
-    for (let e = 0; e <= 18; e++) { const f = e <= 9 ? 0 : 1, c = f ? 18 - e : e, x = 4 + c * 33.5, y = 6 + f * 46, oasis = e === 6 || e === 12;
-      svg.append(s('rect', { x, y, width: 31, height: 38, fill: e === j.etapa ? '#111' : oasis ? '#dff0e0' : '#fff', stroke: '#111', 'stroke-width': oasis ? 2.4 : 1 }),
-        s('text', { x: x + 15.5, y: y + 22, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: e === j.etapa ? '#fff' : '#111' }, e === 0 ? 'S' : e === 18 ? 'Z' : String(e)),
-        oasis ? s('text', { x: x + 15.5, y: y + 34, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: e === j.etapa ? '#fff' : '#111' }, 'OASIS') : null); }
-    const partes = [h('div', { class: 'panel' }, h('div', { class: 'dato' }, h('small', {}, 'Día'), h('b', {}, `${j.dia}/12`)), h('div', { class: 'dato' }, h('small', {}, 'Agua'), h('b', {}, `${j.agua}/${2 * j.cam}`)), h('div', { class: 'dato' }, h('small', {}, 'Camellos'), h('b', {}, String(j.cam))), h('div', { class: 'dato' }, h('small', {}, 'Mercancías'), h('b', {}, `${j.merc}/${2 * j.cam}`)), h('div', { class: 'dato' }, h('small', {}, 'Etapa'), h('b', {}, `${j.etapa}/18`))),
-      svg, h('p', { class: 'nota' }, 'S: salida · Z: el zoco. Tope de Agua y de mercancías: 2 por camello.')];
-    if (j.d) partes.push(h('div', { class: 'tirada' }, caraDado(j.d[0], 34), caraDado(j.d[1], 34), h('b', {}, '= ' + (j.d[0] + j.d[1]))));
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      if (j.fase === 'marcha') partes.push(h('div', { class: 'fila' }, boton('Marcha normal: +1 etapa, −1 Agua', () => ctx.envia({ t: 'marcha', m: 'normal' }), 'primario'), boton('Forzada: +2 etapas, −2 Agua', () => ctx.envia({ t: 'marcha', m: 'forzada' })), boton('Buscar agua (4+ → +3)', () => ctx.envia({ t: 'marcha', m: 'agua', r: dado() }))));
-      else if (j.fase === 'suceso') partes.push(boton('Suceso del camino: tirar 2 dados', () => ctx.envia({ t: 'suceso', d: [dado(), dado()] }), 'primario'));
-      else partes.push(h('div', { class: 'fila' }, boton(j.dec === 3 ? 'Entregar 2 mercancías' : 'Cambiar 1 mercancía por 2 de Agua', () => ctx.envia({ t: 'decide', si: true }), 'primario'), boton(j.dec === 3 ? 'Perder 1 camello' : 'No cambiar', () => ctx.envia({ t: 'decide', si: false }))));
-    }
-    partes.push(h('p', { class: 'nota' }, 'Sucesos: ' + Object.entries(SUCESO).map(([k2, v]) => `${k2} ${v}`).join(' ')));
-    root.replaceChildren(...partes);
+    const xy = e => { const f = Math.floor(e / 5), c = f % 2 ? 4 - (e % 5) : e % 5; return [42 + c * 65 + (f % 2 ? 8 : 0), 58 + f * 76 + Math.sin(e * 1.9) * 7]; }, svg = lienzo('23', 344, 336, 'Ruta de dieciocho etapas con oasis en la sexta y la duodécima');
+    for (let e = 0; e <= 18; e++) { const [x, y] = xy(e); svg.append(letra(x, y + 5.5, e || '·', 16, { titulo: true, color: e < j.etapa ? '#a88f5f' : '#1e1a18' })); }
+    { const [x, y] = xy(j.etapa), izq = Math.floor(j.etapa / 5) % 2 === 1; svg.append(tinta(aro(x, y, 15), 3, COL[ctx.asiento] || COL[0]), pieza('camello', x, y - 17, 56, { voltea: izq })); if (j.cam > 1) svg.append(pieza('camello', x + (izq ? 24 : -24), y - 11, 38, { voltea: izq })); }
+    const datos = tira([['sol', `${j.dia}/12`, 'Día'], ['odre', `${j.agua}/${2 * j.cam}`, 'Agua', { alerta: j.agua <= 1 }], ['camello', j.cam, 'Camellos', { alerta: j.cam === 1 }], ['mercancia', `${j.merc}/${2 * j.cam}`, 'Mercancía']]), abajo = [], op = (t, sub, a, cl) => boton([h('span', {}, t), h('small', {}, sub)], () => ctx.envia(a()), 'col ' + cl);
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(habla(j.d, j.msg, '', 'fin'), ctx.otra());
+    else if (j.fase === 'marcha') abajo.push(habla(j.d, j.msg, `Etapa ${j.etapa} de 18.`), fila(op('Marcha', '+1 etapa, −1 agua', () => ({ t: 'marcha', m: 'normal' }), 'primario'), op('Forzada', '+2 etapas, −2 agua', () => ({ t: 'marcha', m: 'forzada' }), ''), op('Buscar agua', 'con 4 o más, +3', () => ({ t: 'marcha', m: 'agua', r: dado() }), '')));
+    else if (j.fase === 'suceso') abajo.push(voz(j.msg), tirar(2, () => ctx.envia({ t: 'suceso', d: [dado(), dado()] }), 'Suceso del camino'));
+    else abajo.push(habla(j.d, j.msg), fila(boton([ico('mercancia', 28), j.dec === 3 ? 'Entregar 2' : '1 por 2 de agua'], () => ctx.envia({ t: 'decide', si: true }), 'primario'), boton(j.dec === 3 ? [ico('camello', 28), 'Perder 1'] : 'No cambiar', () => ctx.envia({ t: 'decide', si: false }))));
+    pantalla(root, { datos, tablero: svg, abajo, alto: 104, cartel: j.fase === 'fin' ? (j.gana ? '¡El zoco!' : 'Caravana perdida') : null });
   }
 };
 export default paralelo(def);

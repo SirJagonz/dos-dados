@@ -1,6 +1,7 @@
 // 32 · La Dama y el Trono — el juego de Wythoff con columnas.
-import { h, s, COL } from '../util.js';
-import { marcador, aviso, otra, boton } from './comun.js';
+import { COL, ico, pieza } from '../util.js';
+import { lateAro, pulsa } from '../mano.js';
+import { boton, fila, lienzo, marcador, otra, pantalla, voz } from './comun.js';
 
 export const N = 12;
 export const BLOQ = [[3, 2], [6, 4], [2, 7], [8, 8], [5, 9], [9, 3], [10, 6], [4, 5]];
@@ -40,43 +41,15 @@ export default {
   },
 
   render(root, st, api) {
-    const C = 40, W = N * C;
-    const svg = s('svg', { viewBox: `-2 -2 ${W + 4} ${W + 4}`, class: 'tablero cuadrado', role: 'img', 'aria-label': 'Tablero de doce por doce; el trono está abajo a la izquierda' });
-    const puedoPoner = st.fase === 'pon' && api.puedo(st.pone);
-    const puedoMover = st.fase === 'juega' && api.puedo(st.turno);
-    const dest = puedoMover ? jugadas(st.q) : [];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const X = x * C, Y = (N - 1 - y) * C;
-      if (bloq(x, y)) { svg.append(s('rect', { x: X, y: Y, width: C, height: C, fill: '#111' }), s('circle', { cx: X + C / 2, cy: Y + C / 2, r: 10, fill: 'none', stroke: '#fff', 'stroke-width': 2 })); continue; }
-      const salida = (x === N - 1 || y === N - 1);
-      const esDest = dest.some(m => m[0] === x && m[1] === y), ponible = puedoPoner && salida;
-      const r = s('rect', { x: X, y: Y, width: C, height: C, fill: (x + y) % 2 ? '#fff' : '#ececec', stroke: '#111', 'stroke-width': .6 });
-      svg.append(r);
-      if (x === 0 && y === 0) svg.append(s('path', { d: `M${X + 8} ${Y + 30}h24l3-17-8 7-7-12-7 12-8-7z`, fill: '#111' }));
-      if (esDest || ponible) {
-        const act = esDest ? { t: 'mueve', x, y } : { t: 'pon', x, y };
-        const by = esDest ? st.turno : st.pone;
-        svg.append(s('circle', { cx: X + C / 2, cy: Y + C / 2, r: esDest ? 7 : 5, fill: esDest ? COL[by] : 'none', stroke: COL[by], 'stroke-width': 2, opacity: .75 }),
-          s('rect', { x: X, y: Y, width: C, height: C, fill: 'transparent', class: 'toca', onclick: () => api.envia(act, by) }));
-      }
-    }
-    svg.append(s('rect', { x: 0, y: 0, width: W, height: W, fill: 'none', stroke: '#111', 'stroke-width': 3 }),
-      s('path', { d: `M0 ${C}H${W - C}V${W}`, fill: 'none', stroke: '#111', 'stroke-width': 2, 'stroke-dasharray': '7 4' }));
-    if (st.q) {
-      const X = st.q[0] * C + C / 2, Y = (N - 1 - st.q[1]) * C + C / 2;
-      svg.append(s('circle', { cx: X, cy: Y, r: 15, fill: '#111', stroke: '#fff', 'stroke-width': 3 }),
-        s('path', { d: `M${X - 9} ${Y + 7}h18l2-13-6 5-5-9-5 9-6-5z`, fill: '#fff' }));
-    }
-    const partes = [marcador(api, st.marc, 'victorias'), svg];
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    if (st.fase === 'pon') partes.push(aviso(puedoPoner ? 'Coloca la Dama en la fila de arriba o en la columna derecha.' : `${n(st.pone)} está colocando la Dama.`));
-    else if (st.fase === 'elige') {
-      const el = 1 - st.pone;
-      if (api.puedo(el)) partes.push(aviso('La Dama está puesta. ¿Quién mueve primero?'),
-        h('div', { class: 'fila' }, boton('Muevo yo', () => api.envia({ t: 'elige', yo: true }, el), 'primario'), boton('Que mueva el otro', () => api.envia({ t: 'elige', yo: false }, el))));
-      else partes.push(aviso(`${n(el)} decide quién mueve primero.`));
-    } else if (st.fase === 'juega') partes.push(aviso(puedoMover ? 'Te toca: izquierda, abajo o en diagonal hacia el trono.' : `Mueve ${n(st.turno)}.`));
-    else partes.push(aviso(`${n(st.gana)} sienta a la Dama en el trono.`, 'fin'), otra(api));
-    root.replaceChildren(...partes);
+    const C = 27.6, O = 6.4, svg = lienzo('32', 344, 344, 'Tablero de doce por doce; el trono está abajo a la izquierda'), cen = (x, y) => [O + (x + .5) * C, O + (N - .5 - y) * C], abajo = [];
+    const pone = st.fase === 'pon' && api.puedo(st.pone), mueve = st.fase === 'juega' && api.puedo(st.turno), dest = mueve ? jugadas(st.q) : [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (bloq(x, y)) continue; const es = dest.some(m => m[0] === x && m[1] === y), po = pone && (x === N - 1 || y === N - 1); if (!es && !po) continue; const [cx, cy] = cen(x, y), by = es ? st.turno : st.pone; svg.append(lateAro(cx, cy, 8, COL[by], 2.4), pulsa(cx - C / 2, cy - C / 2, C, C, () => api.envia(es ? { t: 'mueve', x, y } : { t: 'pon', x, y }, by))); }
+    if (st.q) { const [cx, cy] = cen(...st.q); svg.append(pieza('dama', cx, cy - 7, 42)); }
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : '');
+    if (st.fase === 'pon') abajo.push(voz('', pone ? 'Coloca la Dama en la fila de arriba o en la columna derecha.' : `${n(st.pone)} está colocando la Dama.`));
+    else if (st.fase === 'elige') { const el = 1 - st.pone; if (api.puedo(el)) abajo.push(voz('La Dama está puesta.', `${api.solo ? n(el) + ': ' : ''}¿Quién mueve primero?`), fila(boton('Muevo yo', () => api.envia({ t: 'elige', yo: true }, el), 'primario'), boton('Que mueva el otro', () => api.envia({ t: 'elige', yo: false }, el)))); else abajo.push(voz('', `${n(el)} decide quién mueve primero.`)); }
+    else if (st.fase === 'juega') abajo.push(voz(mueve ? 'Izquierda, abajo o en diagonal hacia el trono; las columnas estorban.' : '', mueve ? (api.solo ? `Mueve ${n(st.turno)}.` : 'Te toca.') : `Mueve ${n(st.turno)}.`));
+    else abajo.push(voz('', `${n(st.gana)} sienta a la Dama en el trono.`, 'fin'), otra(api));
+    pantalla(root, { cab: marcador(api, st.marc.map(v => [ico('trono', 21), v])), tablero: svg, abajo, alto: 98, cartel: st.fase === 'fin' ? `Gana ${api.nombre(st.gana)}` : null });
   }
 };

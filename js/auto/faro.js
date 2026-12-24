@@ -1,6 +1,7 @@
 // 30 · El Faro — una aventura de una noche; el Destino se consulta a ciegas.
-import { h, azar } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { azar, h, lamina } from '../util.js';
+import { letra } from '../mano.js';
+import { boton, fila, lienzo, pantalla, tira, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const SALA = { puerta: ['1', 'La puerta', 'Atrancada por dentro. Embiste con el hombro.'], cisterna: ['2', 'La cisterna', 'Bajo la trampilla, un bidón flota en agua negra.'], almacen: ['3', 'El almacén', 'Estantes volcados y cristales.'], escalera: ['4', 'La escalera', 'Peldaños podridos sobre el hueco.'],
@@ -17,7 +18,7 @@ function hiere(j, n) { j.vidas -= n; if (j.vidas <= 0) { j.vidas = 0; j.fase = '
 const def = {
   n: 30,
   init: () => ({ sala: 'puerta', prueba: true, vidas: 5, ac: false, ce: false, ll: false, faltan: 0, ult: null, fase: 'juega', msg: 'Amarras el bote. El faro lleva tres noches apagado.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? 'Faro encendido' : 'Se lo lleva la marea') : `Sala ${SALA[j.sala][0]} · ${j.vidas} vidas`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? 'Faro encendido' : 'Se lo lleva la marea') : `sala ${SALA[j.sala][0]} · ${j.vidas} vidas`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'elige') {
@@ -45,23 +46,18 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const [num, nombre, texto] = SALA[j.sala], ui = ctx.ui;
-    const partes = [h('div', { class: 'panel' }, h('div', { class: 'dato' }, h('small', {}, 'Vidas'), h('b', {}, `${j.vidas}/5`)), h('div', { class: 'dato' }, h('small', {}, 'Aceite'), h('b', {}, j.ac ? 'sí' : '—')), h('div', { class: 'dato' }, h('small', {}, 'Cerillas'), h('b', {}, j.ce ? 'sí' : '—')), h('div', { class: 'dato' }, h('small', {}, 'Llave'), h('b', {}, j.ll ? 'sí' : '—')), h('div', { class: 'dato' }, h('small', {}, 'Sala'), h('b', {}, num))),
-      h('div', { class: 'anuncio', style: { borderColor: '#111' } }, h('small', {}, `Sala ${num}`), h('b', {}, nombre), h('small', {}, texto))];
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      if (j.prueba) {
-        const pide = PRUEBA[j.sala];
-        partes.push(aviso(`Prueba: necesitas ${pide}+` + (j.sala === 'linterna' ? ` (te ${j.faltan > 1 ? 'faltan 2 cosas' : 'falta 1 cosa'})` : '') + '. Cierra los ojos y toca una casilla de la Tabla del Destino. Un 0 cuesta 1 vida más.'),
-          h('div', { class: 'destino' }, Array.from({ length: 30 }, () => h('button', { class: 'dcas', type: 'button', 'aria-label': 'Casilla del Destino', onclick: () => ctx.envia({ t: 'destino', v: azar(10) }) }, '?'))));
-      } else {
-        const OP = { cisterna: [['si', 'Bajar a por el aceite (5+)'], ['no', 'Seguir sin él']], almacen: [['si', 'Buscar cerillas (6+)'], ['no', j.ce ? 'Subir' : 'Seguir sin ellas']], cuarto: [['si', 'Coger la llave (6+)'], ['no', 'Dejarla']], cruce: [['A', '6A · La galería: 6+, o −2 vidas'], ['B', j.ll ? '6B · El candado: tienes la llave' : '6B · El candado: 8+, sin llave']] }[j.sala];
-        partes.push(h('div', { class: 'fila' }, OP.map(([op, t], i) => boton(t, () => ctx.envia({ t: 'elige', op }), i ? '' : 'primario'))));
-      }
+    const [num, nombre, texto] = SALA[j.sala], svg = lienzo(j.fase === 'fin' && j.gana ? null : '30-' + j.sala, j.fase === 'fin' && j.gana ? 320 : 344, j.fase === 'fin' && j.gana ? 220 : 200, nombre), abajo = [];
+    if (j.fase === 'fin' && j.gana) svg.append(lamina('p/30', 0, 0, 320, 220)); else svg.append(letra(14, 190, `${num}. ${nombre}`, 23, { titulo: true, halo: '#fffdf6', ancla: 'start' }));
+    const datos = tira([['corazon', `${j.vidas}/5`, 'Vidas', { alerta: j.vidas <= 2 }], ['aceite', j.ac ? 'sí' : '—', 'Aceite', { apagado: !j.ac }], ['cerillas', j.ce ? 'sí' : '—', 'Cerillas', { apagado: !j.ce }], ['llave', j.ll ? 'sí' : '—', 'Llave', { apagado: !j.ll }]]);
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(voz(j.msg, '', 'fin'), ctx.otra());
+    else if (j.prueba) abajo.push(voz(j.msg.length > 80 ? j.msg : `${j.msg} ${texto}`, `Necesitas ${PRUEBA[j.sala]} o más` + (j.sala === 'linterna' ? ` (${j.faltan > 1 ? 'faltan 2 cosas' : 'falta 1 cosa'})` : '') + '. Cierra los ojos y toca una carta del Destino.'),
+      h('div', { class: 'destino' }, Array.from({ length: 30 }, () => h('button', { class: 'dcas', type: 'button', 'aria-label': 'Carta del Destino', onclick: () => ctx.envia({ t: 'destino', v: azar(10) }) }))));
+    else {
+      const OP = { cisterna: [['si', 'Bajar a por el aceite', '5 o más'], ['no', 'Seguir sin él', '']], almacen: [['si', 'Buscar cerillas', '6 o más'], ['no', j.ce ? 'Subir' : 'Seguir sin ellas', '']], cuarto: [['si', 'Coger la llave', '6 o más'], ['no', 'Dejarla', '']], cruce: [['A', 'La galería', '6 o más; si no, −2 vidas'], ['B', 'El candado', j.ll ? 'tienes la llave' : '8 o más, sin llave']] }[j.sala];
+      abajo.push(voz(`${j.msg} ${texto}`), fila(OP.map(([op, t, sub], i) => boton([h('span', {}, t), sub ? h('small', {}, sub) : null], () => ctx.envia({ t: 'elige', op }), 'col' + (i ? '' : ' primario')))));
     }
-    partes.push(h('p', { class: 'nota' }, 'Ruta: 1 puerta (3+) · 2 cisterna, aceite (5+) · 3 almacén, cerillas (6+) · 4 escalera (4+) · 5 cuarto, llave (6+) · 6A galería (6+) o 6B candado (8+ sin llave) · 7 linterna: 7+ por cada cosa que falte.'));
-    root.replaceChildren(...partes);
+    pantalla(root, { datos, tablero: svg, abajo, alto: 186, cartel: j.fase === 'fin' ? (j.gana ? '¡Luz!' : 'La marea se te lleva') : null });
   }
 };
 export default paralelo(def);

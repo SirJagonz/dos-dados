@@ -1,6 +1,6 @@
 // 04 · Pólvora y Sal — duelo de capitanes en una carta de casillas hexagonales.
-import { h, s, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton, otra } from './comun.js';
+import { COL, clave, dado, ico, pieza, s } from '../util.js';
+import { boton, fila, habla, lienzo, marcador, otra, pantalla, tirar, voz } from './comun.js';
 
 const FILAS = 11, DIR = { 1: [1, -1], 2: [2, 0], 3: [1, 1], 4: [-1, 1], 5: [-2, 0], 6: [-1, -1] }, NDIR = { 1: 'noreste', 2: 'este', 3: 'sureste', 4: 'suroeste', 5: 'oeste', 6: 'noroeste' };
 const k = c => c[0] + ',' + c[1], esp = c => [24 - c[0], 10 - c[1]], sim = l => [...new Set([...l, ...l.map(esp)].map(k))];
@@ -71,36 +71,24 @@ export default {
     return false;
   },
   render(root, st, api) {
-    const W = 26, HH = 30, px = ([x, r]) => [x * W / 2 + W / 2 + 2, r * HH * .75 + HH / 2 + 2];
-    const svg = s('svg', { viewBox: `0 0 ${13 * W + 4} ${FILAS * HH * .75 + HH * .25 + 4}`, class: 'tablero', role: 'img', 'aria-label': 'Carta náutica de casillas hexagonales' });
+    const px = ([x, r]) => [r * 22.5 + 18, 328 - x * 13], RUMBO = { 1: 'noroeste', 2: 'norte', 3: 'noreste', 4: 'sureste', 5: 'sur', 6: 'suroeste' }, svg = lienzo('04', 262, 344, 'Carta náutica de casillas hexagonales');
     const t = st.turno, puedo = st.fase !== 'fin' && api.puedo(t), dest = puedo && (st.fase === 'mueve' || (st.fase === 'tira' && st.primero)) ? destinos(st, t) : new Map();
-    const hex = (cx, cy) => { let d = ''; for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 90); d += (i ? 'L' : 'M') + (cx + HH / 2 * Math.cos(a)).toFixed(1) + ' ' + (cy + HH / 2 * Math.sin(a)).toFixed(1); } return d + 'z'; };
-    for (let r = 0; r < FILAS; r++) for (let x = 0; x <= 24; x++) {
-      const c = [x, r]; if (!valida(c)) continue;
-      const [cx, cy] = px(c), kk = k(c), isla = ISLA.includes(kk), pu = PUERTO.findIndex(p => k(p) === kk), d = dest.get(kk);
-      svg.append(s('path', { d: hex(cx, cy), fill: isla ? '#111' : pu >= 0 ? COL[pu] : d ? '#e6f0ff' : '#fff', 'fill-opacity': pu >= 0 ? .25 : 1, stroke: '#111', 'stroke-width': .8 }));
-      if (pu >= 0) svg.append(s('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: COL[pu] }, 'P'));
-      if (st.tes.includes(kk)) svg.append(s('path', { d: `M${cx - 5} ${cy - 5}l10 10M${cx + 5} ${cy - 5}l-10 10`, stroke: '#111', 'stroke-width': 2.4 }));
-      if (REMOLINO.some(q => k(q) === kk)) svg.append(s('circle', { cx, cy, r: 8, fill: 'none', stroke: '#111', 'stroke-width': 1.4, 'stroke-dasharray': '3 2' }), s('circle', { cx, cy, r: 3.5, fill: 'none', stroke: '#111', 'stroke-width': 1.4 }));
-      if (d) svg.append(s('circle', { cx, cy, r: 4.5, fill: d === 'vela' ? COL[t] : 'none', stroke: COL[t], 'stroke-width': 1.8 }), s('path', { d: hex(cx, cy), fill: 'transparent', class: 'toca', onclick: () => api.envia({ t: 'mueve', c }, t) }));
-    }
-    [0, 1].forEach(i => { const [cx, cy] = px(st.pos[i]); svg.append(s('path', { d: `M${cx - 9} ${cy + 3}h18l-4 6h-10zM${cx} ${cy + 2}v-12l8 9z`, fill: COL[i], stroke: '#fff', 'stroke-width': 1.2 })); });
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const partes = [marcador(api, [0, 1].map(i => `Botín ${st.bot[i]}/3`)),
-      h('div', { class: 'roles' }, [0, 1].map(i => h('span', { style: { color: COL[i] } }, `Casco ${st.casco[i]}/3 · Bodega ${st.bod[i]}/2`))), svg,
-      h('p', { class: 'nota' }, 'Rumbos del dado: 1 noreste · 2 este · 3 sureste · 4 suroeste · 5 oeste · 6 noroeste. Punto lleno: a vela; hueco: a remo.')];
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 38), caraDado(st.d[1], 38), h('small', {}, st.d[0] === st.d[1] ? 'Dobles: viento a favor, tú eliges el rumbo.' : `${NDIR[st.d[0]]} hasta ${st.d[1]} nudos, o ${NDIR[st.d[1]]} hasta ${st.d[0]}.`)));
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.fase === 'fin') partes.push(aviso(st.gana < 0 ? 'Empate de botín.' : `${n(st.gana)} gana el duelo.`, 'fin'), otra(api));
-    else if (!puedo) partes.push(aviso(`Turno de ${n(t)}.`));
-    else if (st.fase === 'tira' && st.primero) partes.push(aviso('Primer turno: solo puedes remar. Toca una casilla contigua.'));
-    else if (st.fase === 'tira') partes.push(boton('Tirar 2 dados', () => api.envia({ t: 'tira', d: [dado(), dado()] }, t), 'primario'));
-    else if (st.fase === 'mueve') partes.push(dest.size ? aviso('Toca la casilla a la que quieres ir.') : boton('Sin movimiento: pasar', () => api.envia({ t: 'pasa' }, t)));
+    const hex = (cx, cy) => { let d = ''; for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i); d += (i ? 'L' : 'M') + (cx + 15 * Math.cos(a)).toFixed(1) + ' ' + (cy + 15 * Math.sin(a)).toFixed(1); } return d + 'z'; };
+    for (const kk of st.tes) svg.append(pieza('tesoro', ...px(kk.split(',').map(Number)), 24));
+    for (const [kk, tipo] of dest) { const c = kk.split(',').map(Number), [cx, cy] = px(c); svg.append(s('g', { class: 'late' }, s('path', { d: hex(cx, cy), fill: COL[t], 'fill-opacity': tipo === 'vela' ? .42 : .16, stroke: COL[t], 'stroke-width': 2 })), s('circle', { cx, cy, r: 4.6, fill: tipo === 'vela' ? COL[t] : '#fffdf6', stroke: COL[t], 'stroke-width': 2, 'pointer-events': 'none' })); }
+    [0, 1].forEach(i => { const [cx, cy] = px(st.pos[i]); svg.append(pieza('barco' + i, cx, cy - 5, 37, { voltea: i === 1 })); });
+    for (const kk of dest.keys()) { const c = kk.split(',').map(Number); svg.append(s('path', { d: hex(...px(c)), fill: 'transparent', class: 'toca', onclick: () => api.envia({ t: 'mueve', c }, t) })); }
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), abajo = [];
+    const cab = marcador(api, [0, 1].map(i => [ico('corazon', 19, 'Casco'), st.casco[i], ico('mercancia', 21, 'Bodega'), st.bod[i], ico('tesoro', 22, 'Botín'), `${st.bot[i]}/3`]));
+    if (st.fase === 'fin') abajo.push(voz(st.msg, st.gana < 0 ? 'Empate de botín.' : `${n(st.gana)} gana el duelo.`, 'fin'), otra(api));
+    else if (!puedo) abajo.push(habla(st.d, st.msg, `Turno de ${n(t)}.`));
+    else if (st.fase === 'tira' && st.primero) abajo.push(voz('Primer turno: solo puedes remar.', 'Toca una casilla vecina.'));
+    else if (st.fase === 'tira') abajo.push(voz(st.msg, 'Te toca.'), tirar(2, () => api.envia({ t: 'tira', d: [dado(), dado()] }, t)));
+    else if (st.fase === 'mueve') abajo.push(habla(st.d, st.d[0] === st.d[1] ? 'Dobles: viento a favor, tú eliges el rumbo.' : `Al ${RUMBO[st.d[0]]} hasta ${st.d[1]}, o al ${RUMBO[st.d[1]]} hasta ${st.d[0]}. O remar 1.`, dest.size ? 'Toca adónde vas.' : ''), dest.size ? null : boton('Sin movimiento: pasar', () => api.envia({ t: 'pasa' }, t)));
     else {
       const enRem = !st.salto && REMOLINO.some(r => k(r) === k(st.pos[t])), cerca = junto(st.pos[t], st.pos[1 - t]);
-      partes.push(h('div', { class: 'fila' }, enRem ? boton('Saltar al otro remolino', () => api.envia({ t: 'salta' }, t)) : null,
-        cerca ? boton('¡Al abordaje!', () => api.envia({ t: 'aborda', a: dado(), b: dado() }, t), 'primario') : null, boton('Terminar turno', () => api.envia({ t: 'pasa' }, t))));
+      abajo.push(voz(st.msg, cerca ? 'Tienes al rival al lado.' : 'Estás en un remolino.'), fila(cerca ? boton([ico('espada', 28), '¡Al abordaje!'], () => api.envia({ t: 'aborda', a: dado(), b: dado() }, t), 'primario') : null, enRem ? boton([ico('remolino', 28), 'Saltar'], () => api.envia({ t: 'salta' }, t)) : null, boton('Terminar', () => api.envia({ t: 'pasa' }, t))));
     }
-    root.replaceChildren(...partes);
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.fase === 'fin' ? (st.gana < 0 ? 'Empate' : `Gana ${api.nombre(st.gana)}`) : null });
   }
 };

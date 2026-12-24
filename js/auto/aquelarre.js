@@ -1,6 +1,7 @@
 // 08 · Aquelarre — Knister: una suma por ronda y un estante de 5×5 para cada bruja.
-import { h, s } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, ico, pieza } from '../util.js';
+import { lateCaja, letra, mancha, pulsa, tinta } from '../mano.js';
+import { boton, habla, lienzo, pantalla } from './comun.js';
 import { compartido } from './marcos.js';
 
 const LINEAS = [];
@@ -44,30 +45,25 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const Q = 52, st = ctx.st, m = st.mal, puedo = ctx.propia && !ctx.lectura, suma = ctx.d ? ctx.d[0] + ctx.d[1] : null;
-    const obliga = m && m.by !== ctx.asiento && j.g.some((v, i) => v == null && enLinea(m, i));
-    const svg = s('svg', { viewBox: `-2 -2 ${6 * Q + 4} ${6 * Q + 4}`, class: 'tablero cuadrado', role: 'img', 'aria-label': 'Estante de cinco por cinco' });
+    const Q = 55, st = ctx.st, m = st.mal, ui = ctx.ui, puedo = ctx.propia && !ctx.lectura, suma = ctx.d ? ctx.d[0] + ctx.d[1] : null;
+    const obliga = m && m.by !== ctx.asiento && j.g.some((v, i) => v == null && enLinea(m, i)), puedeMal = ctx.propia && ctx.dos && j.mal && ctx.d && !st.mal && !st.hecho[1 - ctx.asiento] && !st.fin;
+    if (!puedeMal) ui.mal = false;
+    const svg = lienzo('08', 344, 344, 'Estante de cinco por cinco');
     for (let i = 0; i < 25; i++) {
-      const x = (i % 5) * Q, y = Math.floor(i / 5) * Q, diag = i % 6 === 0 || (i % 4 === 0 && i > 0 && i < 24), libre = j.g[i] == null, ok = puedo && libre && (!obliga || enLinea(m, i));
-      svg.append(s('rect', { x, y, width: Q, height: Q, fill: obliga && enLinea(m, i) ? '#ffe9e6' : '#fff', stroke: '#111', 'stroke-width': diag ? 3 : 1 }));
-      if (!libre) svg.append(s('text', { x: x + Q / 2, y: y + Q / 2 + 8, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700 }, String(j.g[i])));
-      if (ok) svg.append(s('rect', { x, y, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => ctx.envia({ t: 'pon', i }) }));
+      const x = 8 + (i % 5) * Q, y = 8 + Math.floor(i / 5) * Q, libre = j.g[i] == null, ok = puedo && libre && (!obliga || enLinea(m, i));
+      if (obliga && enLinea(m, i)) svg.append(mancha(x + 2, y + 2, Q - 4, Q - 9, COL[m.by], .3));
+      if (!libre) svg.append(pieza('frasco' + ((j.g[i] * 5) % 6), x + Q / 2, y + 23, 45), letra(x + Q / 2, y + 41, j.g[i], 25, { titulo: true, halo: '#fffdf6' }));
+      if (ok) svg.append(pulsa(x, y, Q, Q, () => ctx.envia({ t: 'pon', i })));
     }
     for (const l of LINEAS) {
-      const p = puntosLinea(j.g, l), llena = l.c.every(i => j.g[i] != null);
-      const [x, y] = l.tipo === 'f' ? [5 * Q + Q / 2, l.i * Q + Q / 2] : l.tipo === 'c' ? [l.i * Q + Q / 2, 5 * Q + Q / 2] : l.i === 0 ? [5 * Q + Q / 2, 5 * Q + Q / 2] : [5 * Q + Q / 2, 5 * Q + Q / 2 + 18];
-      if (l.tipo !== 'd') svg.append(s('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: llena ? '#111' : '#aaa' }, llena ? String(p) : '·'));
+      const llena = l.c.every(i => j.g[i] != null), p = llena ? puntosLinea(j.g, l) : '·', [x, y] = l.tipo === 'f' ? [308, 36.5 + l.i * Q] : l.tipo === 'c' ? [35.5 + l.i * Q, 309] : [303 + l.i * 28, 283];
+      svg.append(letra(x, y, p, 17, { titulo: true, color: l.tipo === 'd' ? '#f4ead2' : llena ? '#1e1a18' : '#a89a80' })); if (l.tipo === 'd') svg.append(tinta(l.i ? `M${x - 13} ${y}l8-9` : `M${x - 13} ${y - 9}l8 9`, 1.6, '#f4ead2'));
+      if (ui.mal && l.tipo !== 'd') svg.append(l.tipo === 'f' ? lateCaja(288, y - 17, 40, 24, '#cb3f31') : lateCaja(x - 19, 290, 38, 28, '#cb3f31'), l.tipo === 'f' ? pulsa(284, y - 26, 52, Q - 2, () => { ui.mal = false; ctx.envia({ t: 'maleficio', tipo: 'f', i: l.i }); }) : pulsa(x - 27, 284, Q, 44, () => { ui.mal = false; ctx.envia({ t: 'maleficio', tipo: 'c', i: l.i }); }));
     }
-    const dg = LINEAS.filter(l => l.tipo === 'd').map(l => (l.c.every(i => j.g[i] != null) ? puntosLinea(j.g, l) : '·'));
-    svg.append(s('text', { x: 5 * Q + Q / 2, y: 5 * Q + 22, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, `╲ ${dg[0]}`), s('text', { x: 5 * Q + Q / 2, y: 5 * Q + 40, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, `╱ ${dg[1]}`));
-    const partes = [];
-    if (suma != null) partes.push(h('div', { class: 'tirada' }, h('b', { class: 'gran' }, String(suma)), h('small', {}, puedo ? 'Toca la casilla donde escribes esta suma.' : 'La suma de esta ronda.')));
-    if (m) partes.push(aviso(`¡Maleficio de ${ctx.nombre(m.by)}! En la ${m.tipo === 'f' ? 'fila' : 'columna'} ${m.i + 1}.`, 'alerta'));
-    partes.push(svg, h('p', { class: 'nota' }, 'Pareja 1 · Doble pareja 3 · Trío 3 · Cuarteto 6 · Full 8 · Escalera con 7: 8 · Quinteto 10 · Escalera sin 7: 12 · Diagonales ×2'));
-    if (ctx.propia && ctx.dos && j.mal && ctx.d && !st.mal && !st.hecho[1 - ctx.asiento] && !st.fin) {
-      partes.push(h('div', { class: 'fila' }, h('small', {}, 'Maleficio (una vez): obliga al rival a escribir en…'), ...[0, 1, 2, 3, 4].map(i => boton(`F${i + 1}`, () => ctx.envia({ t: 'maleficio', tipo: 'f', i }), 'mini')), ...[0, 1, 2, 3, 4].map(i => boton(`C${i + 1}`, () => ctx.envia({ t: 'maleficio', tipo: 'c', i }), 'mini'))));
-    }
-    root.replaceChildren(...partes);
+    const abajo = [], aviso2 = m ? `¡Maleficio de ${ctx.nombre(m.by)} en la ${m.tipo === 'f' ? 'fila' : 'columna'} ${m.i + 1}! ` : '';
+    if (ctx.pie) abajo.push(ctx.pie); else if (puedo) abajo.push(habla(ctx.d, aviso2, ui.mal ? 'Toca la etiqueta de la fila o columna donde tendrá que escribir tu rival.' : `Suma ${suma}: toca el hueco donde guardas ese frasco.`));
+    if (puedeMal) abajo.push(boton([ico('gato', 30), ui.mal ? 'Dejarlo para luego' : 'Lanzar el maleficio (una vez)'], () => { ui.mal = !ui.mal; ctx.redibuja(); }, ui.mal ? 'elegido' : ''));
+    pantalla(root, { tablero: svg, abajo, alto: 98, cartel: ctx.cartel });
   }
 };
 export default compartido(def);

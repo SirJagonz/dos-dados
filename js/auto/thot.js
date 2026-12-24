@@ -1,6 +1,7 @@
 // 11 · La Cámara de Thot — seis cifras, una resta y once noches.
-import { h, dado, caraDado } from '../util.js';
-import { aviso, boton } from './comun.js';
+import { COL, caraDado, dado, h, ico, pieza } from '../util.js';
+import { lateCaja, letra, pulsa } from '../mano.js';
+import { boton, fila, lienzo, pantalla, tira, tirar, voz } from './comun.js';
 import { paralelo } from './marcos.js';
 
 const d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
@@ -27,7 +28,7 @@ function resta(j) {
 const def = {
   n: 11,
   init: () => ({ noche: 1, reg: [null, null, null, null, null, null], vid: 3, esc: 0, rel: 0, dados: [], fase: 'tira', hist: [], msg: 'Primera noche.', gana: null }),
-  resumen: j => (j.fase === 'fin' ? (j.gana ? `Victoria · ${puntos(j)}` : 'Sepultado') : `${j.rel}/4 reliquias · noche ${j.noche}`),
+  resumen: j => (j.fase === 'fin' ? (j.gana ? `Victoria · ${puntos(j)}` : 'Sepultado') : `${j.rel}/4 · noche ${j.noche}`),
   apply(j, a) {
     if (j.fase === 'fin') return false;
     if (a.t === 'tira') { if (j.fase !== 'tira' || !Array.isArray(a.d) || a.d.length !== 2 || !a.d.every(d6)) return false; j.dados = a.d; j.fase = 'escribe'; j.msg = ''; return true; }
@@ -42,26 +43,24 @@ const def = {
     return false;
   },
   render(root, j, ctx) {
-    const ui = ctx.ui, puedo = !ctx.lectura && j.fase === 'escribe';
+    const ui = ctx.ui, puedo = !ctx.lectura && j.fase === 'escribe', REL = ['ojo', 'anj', 'escarabajo', 'loto'];
     if (ui.k == null || ui.k >= j.dados.length) ui.k = 0; if (!puedo) ui.aj = 0; ui.aj = ui.aj || 0;
-    const val = puedo ? j.dados[ui.k] + ui.aj : null;
-    const cas = i => h(puedo && j.reg[i] == null ? 'button' : 'div', { class: 'cifra' + (puedo && j.reg[i] == null ? ' toca' : ''), type: puedo && j.reg[i] == null ? 'button' : null, onclick: puedo && j.reg[i] == null ? () => { const act = { t: 'escribe', k: ui.k, c: i, aj: ui.aj }; ui.aj = 0; ui.k = 0; ctx.envia(act); } : null }, j.reg[i] == null ? '' : String(j.reg[i]));
-    const partes = [h('div', { class: 'panel' }, h('div', { class: 'dato' }, h('small', {}, 'Noche'), h('b', {}, `${j.noche}/11`)), h('div', { class: 'dato' }, h('small', {}, 'Vidas'), h('b', {}, `${j.vid}/3`)), h('div', { class: 'dato' }, h('small', {}, 'Escarabajos'), h('b', {}, String(j.esc))), h('div', { class: 'dato', style: { gridColumn: 'span 2' } }, h('small', {}, 'Reliquias'), h('b', {}, `${j.rel}/4`))),
-      h('p', { class: 'nota' }, 'Reliquias: ' + RELIQUIAS.map((r, i) => (i < j.rel ? '● ' : '○ ') + r).join(' · ')),
-      h('div', { class: 'registro' }, h('div', { class: 'regfila' }, cas(0), cas(1), cas(2)), h('div', { class: 'regfila' }, h('span', { class: 'menos' }, '−'), cas(3), cas(4), cas(5))),
-      h('p', { class: 'nota' }, 'Arriba menos abajo: 0 → reliquia y +1 Vida · 1–9 → reliquia · 10–99 → escarabajo · 100 o más → nada · negativo → −1 Vida (−100 o peor, −2).')];
-    if (j.msg) partes.push(aviso(j.msg, j.fase === 'fin' ? 'fin' : ''));
-    if (j.fase === 'fin') partes.push(ctx.otra());
-    else if (!ctx.lectura) {
-      if (j.fase === 'tira') partes.push(boton('Tirar 2 dados', () => ctx.envia({ t: 'tira', d: [dado(), dado()] }), 'primario'));
-      else {
-        partes.push(h('div', { class: 'tirada' }, ...j.dados.map((x, i) => h('button', { class: 'dadosel' + (ui.k === i ? ' sel' : ''), type: 'button', 'aria-pressed': ui.k === i ? 'true' : 'false', onclick: () => { ui.k = i; ui.aj = 0; ctx.redibuja(); } }, caraDado(x, 40))), h('b', {}, `Escribes un ${val}`)));
-        if (j.esc > 0) partes.push(h('div', { class: 'fila' }, ...[-1, 0, 1].filter(a => j.dados[ui.k] + a >= 1 && j.dados[ui.k] + a <= 6).map(a => h('button', { class: 'btn mini' + (ui.aj === a ? ' primario' : ''), type: 'button', onclick: () => { ui.aj = a; ctx.redibuja(); } }, a === 0 ? 'Sin escarabajo' : `Escarabajo: ${a > 0 ? '+1' : '−1'}`))));
-        partes.push(aviso('Elige un dado y toca la casilla vacía donde lo escribes.'));
-      }
+    const val = puedo ? j.dados[ui.k] + ui.aj : null, svg = lienzo('11', 344, 330, 'Papiro con la resta de seis cifras');
+    REL.forEach((r, i) => svg.append(pieza(r, 140.5 + i * 50, 47, 41, i < j.rel ? {} : { opacity: .16 })));
+    const u = j.hist[j.hist.length - 1]; if (u) svg.append(letra(228, 103, `${u.arriba} − ${u.abajo} = ${u.dif}`, 18, { titulo: true, color: '#8d3240' }));
+    for (let i = 0; i < 6; i++) { const x = 134 + (i % 3) * 63, y = 126 + Math.floor(i / 3) * 74;
+      if (j.reg[i] != null) svg.append(letra(x + 28.5, y + 50, j.reg[i], 54, { titulo: true }));
+      else if (puedo) svg.append(lateCaja(x + 2, y + 2, 53, 60, COL[0]), pulsa(x - 3, y - 5, 63, 74, () => { const act = { t: 'escribe', k: ui.k, c: i, aj: ui.aj }; ui.aj = 0; ui.k = 0; ctx.envia(act); })); }
+    const datos = tira([['corazon', `${j.vid}/3`, 'Vidas', { alerta: j.vid === 1 }], ['escarabajo', j.esc, 'Escarabajos'], ['luna', `${j.noche}/11`, 'Noche'], ['ojo', `${j.rel}/4`, 'Reliquias']]), abajo = [];
+    if (ctx.pie) abajo.push(ctx.pie);
+    else if (j.fase === 'fin') abajo.push(voz(j.msg, '', 'fin'), ctx.otra());
+    else if (j.fase === 'tira') abajo.push(voz(j.msg || 'Deja la resta entre 0 y 9 para ganar una reliquia.'), tirar(2, () => ctx.envia({ t: 'tira', d: [dado(), dado()] })));
+    else {
+      const aj = [-1, 1].filter(a => j.esc > 0 && j.dados[ui.k] + a >= 1 && j.dados[ui.k] + a <= 6);
+      abajo.push(h('div', { class: 'habla' }, h('span', { class: 'dados' }, j.dados.map((x, i) => h('button', { class: 'dadosel' + (ui.k === i ? ' sel' : ''), type: 'button', 'aria-pressed': ui.k === i ? 'true' : 'false', onclick: () => { ui.k = i; ui.aj = 0; ctx.redibuja(); } }, caraDado(x, 42)))), voz('', `Escribes un ${val}: toca una losa vacía.` + (j.dados.length > 1 ? ' Puedes cambiar de dado.' : ''))),
+        aj.length ? fila(aj.map(a => boton([ico('escarabajo', 26), `${a > 0 ? '+1' : '−1'}: un ${j.dados[ui.k] + a}`], () => { ui.aj = ui.aj === a ? 0 : a; ctx.redibuja(); }, 'mini' + (ui.aj === a ? ' elegido' : '')))) : null);
     }
-    if (j.hist.length) partes.push(h('p', { class: 'nota' }, 'Noches: ' + j.hist.map((x, i) => `${i + 1}) ${x.arriba}−${x.abajo}=${x.dif}`).join(' · ')));
-    root.replaceChildren(...partes);
+    pantalla(root, { datos, tablero: svg, abajo, alto: 104, cartel: j.fase === 'fin' ? (j.gana ? '¡Cuatro reliquias!' : 'La tumba se cierra') : null });
   }
 };
 export default paralelo(def);

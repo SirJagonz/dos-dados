@@ -1,6 +1,7 @@
 // 29 · Bloqueo — la Liebre y los Sabuesos: tres cruceros contra un contrabandista.
-import { h, s, COL } from '../util.js';
-import { marcador, aviso, otra } from './comun.js';
+import { h, ico, pieza, s } from '../util.js';
+import { aro, lateAro, tinta } from '../mano.js';
+import { lienzo, marcador, otra, pantalla, voz } from './comun.js';
 
 export const NODOS = { L: [0, 1], R: [4, 1] };
 for (const c of [1, 2, 3]) for (const r of [0, 1, 2]) NODOS['' + c + r] = [c, r];
@@ -40,36 +41,19 @@ export default {
   },
 
   render(root, st, api) {
-    const XS = [60, 180, 300, 420, 540], YS = [60, 190, 320], pos = n => [XS[NODOS[n][0]], YS[NODOS[n][1]]];
-    const svg = s('svg', { viewBox: '0 0 600 380', class: 'tablero', role: 'img', 'aria-label': 'Once balizas unidas por rutas; el planeta queda a la izquierda' });
-    svg.append(s('circle', { cx: -70, cy: 190, r: 150, fill: '#ececec', stroke: '#111', 'stroke-width': 2 }));
-    const hechas = new Set();
-    for (const e of E) { const [a, b] = e.split('-'); if (hechas.has(b + '-' + a)) continue; hechas.add(e); const [x1, y1] = pos(a), [x2, y2] = pos(b); svg.append(s('path', { d: `M${x1} ${y1}L${x2} ${y2}`, stroke: '#111', 'stroke-width': 2.4 })); }
-    const sP = st.rol.indexOf('P'), sC = st.rol.indexOf('C');
-    const miTurno = !st.gana && api.puedo(st.rol.indexOf(st.turno));
-    const sel = api.ui.sel && (st.turno === 'P' ? st.h.includes(api.ui.sel) : api.ui.sel === st.c) ? api.ui.sel : (st.turno === 'C' ? st.c : null);
-    const dest = miTurno && sel ? (st.turno === 'P' ? muevePatrulla(st, sel) : mueveNave(st)) : [];
-    for (const n of Object.keys(NODOS)) {
-      const [x, y] = pos(n), esH = st.h.includes(n), esC = st.c === n, esD = dest.includes(n);
-      svg.append(s('circle', { cx: x, cy: y, r: 26, fill: '#fff', stroke: '#111', 'stroke-width': n === sel ? 5 : 2.4 }));
-      if (esH) svg.append(s('path', { d: `M${x - 12} ${y - 14}l26 14-26 14 7-14z`, fill: COL[sP], stroke: '#fff', 'stroke-width': 1.5 }));
-      if (esC) svg.append(s('path', { d: `M${x} ${y - 17}l13 17-13 17-13-17z`, fill: COL[sC], stroke: '#fff', 'stroke-width': 1.5 }));
-      if (esD) svg.append(s('circle', { cx: x, cy: y, r: 9, fill: COL[st.rol.indexOf(st.turno)], opacity: .7 }));
-      const toca = () => {
-        if (!miTurno) return;
-        if (esD) { api.ui.sel = null; api.envia({ t: 'mueve', de: sel, a: n }, st.rol.indexOf(st.turno)); }
-        else if (st.turno === 'P' && esH) { api.ui.sel = n; api.redibuja(); }
-      };
-      svg.append(s('circle', { cx: x, cy: y, r: 34, fill: 'transparent', class: esD ? 'toca dest' : (miTurno && st.turno === 'P' && esH) ? 'toca' : '', onclick: toca }));
+    const XS = [38, 106, 174, 242, 310], YS = [42, 120, 198], pos = q => [XS[NODOS[q][0]], YS[NODOS[q][1]]], svg = lienzo('29', 344, 240, 'Once balizas unidas por rutas; el planeta queda a la izquierda');
+    const sP = st.rol.indexOf('P'), sC = st.rol.indexOf('C'), tu = st.rol.indexOf(st.turno), mia = !st.gana && api.puedo(tu), sel = api.ui.sel && (st.turno === 'P' ? st.h.includes(api.ui.sel) : api.ui.sel === st.c) ? api.ui.sel : (st.turno === 'C' ? st.c : null);
+    const dest = mia && sel ? (st.turno === 'P' ? muevePatrulla(st, sel) : mueveNave(st)) : [];
+    for (const q of Object.keys(NODOS)) {
+      const [x, y] = pos(q), esH = st.h.includes(q), esC = st.c === q, esD = dest.includes(q);
+      if (q === sel) svg.append(tinta(aro(x, y, 25), 3.4, '#f2c84b')); else if (mia && st.turno === 'P' && esH && !sel) svg.append(lateAro(x, y, 25, '#f2c84b'));
+      if (esH) svg.append(pieza('crucero' + sP, x, y, 44)); if (esC) svg.append(pieza('contra' + sC, x, y, 46)); if (esD) svg.append(lateAro(x, y, 17, '#f2c84b', 3.4));
+      svg.append(s('circle', { cx: x, cy: y, r: 33, fill: 'transparent', class: esD ? 'toca dest' : (mia && st.turno === 'P' && esH) ? 'toca' : '', onclick: () => { if (!mia) return; if (esD) { api.ui.sel = null; api.envia({ t: 'mueve', de: sel, a: q }, tu); } else if (st.turno === 'P' && esH) { api.ui.sel = q; api.redibuja(); } } }));
     }
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const partes = [marcador(api, st.marc, 'victorias'),
-      h('div', { class: 'roles' }, h('span', { style: { color: COL[sP] } }, `Patrulla: ${n(sP)}`), h('span', {}, `Movimientos: ${st.n} / 20`), h('span', { style: { color: COL[sC] } }, `Contrabandista: ${n(sC)}`)), svg];
-    if (st.gana) {
-      const por = { cerco: 'La patrulla cierra el cerco.', combustible: 'La patrulla agota sus veinte movimientos.', rebasa: 'El contrabandista rebasa a los tres cruceros.', atascada: 'La patrulla se queda sin movimientos.' }[st.por];
-      partes.push(aviso(`${por} Gana ${n(st.gana === 'P' ? sP : sC)}.`, 'fin'), otra(api, 'Otra manga (cambio de bando)'));
-    } else if (miTurno) partes.push(aviso(st.turno === 'P' ? (sel ? 'Toca la baliza de destino. Los cruceros nunca vuelven hacia el planeta.' : 'Toca el crucero que quieres mover.') : 'Te toca: toca una baliza vecina libre.'));
-    else partes.push(aviso(`Mueve ${n(st.rol.indexOf(st.turno))}.`));
-    root.replaceChildren(...partes);
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), abajo = [], cab = marcador(api, [0, 1].map(i => [ico((i === sP ? 'crucero' : 'contra') + i, 23), i === sP ? 'patrulla' : 'fugitivo', h('b', {}, String(st.marc[i]))]), { centro: `${st.n}/20` });
+    if (st.gana) abajo.push(voz({ cerco: 'La patrulla cierra el cerco.', combustible: 'La patrulla agota sus veinte movimientos.', rebasa: 'El contrabandista rebasa a los tres cruceros.', atascada: 'La patrulla se queda sin movimientos.' }[st.por], `Gana ${n(st.gana === 'P' ? sP : sC)}.`, 'fin'), otra(api, 'Otra manga, cambiando de bando'));
+    else if (mia) abajo.push(voz(st.turno === 'P' ? 'Los cruceros nunca vuelven hacia el planeta.' : 'Eres el contrabandista: llega al planeta.', st.turno === 'P' ? (sel ? 'Toca adónde va.' : 'Toca el crucero que mueves.') : 'Toca una baliza vecina libre.'));
+    else abajo.push(voz('', `Mueve ${n(tu)}.`));
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.gana ? `Gana ${api.nombre(st.gana === 'P' ? sP : sC)}` : null });
   }
 };

@@ -1,6 +1,7 @@
 // 14 · Circo Máximo — once cuadrigas, cinco apuestas por cabeza.
-import { h, s, COL, dado, caraDado } from '../util.js';
-import { marcador, aviso, boton, otra } from './comun.js';
+import { COL, dado, ico, pieza } from '../util.js';
+import { lateCaja, letra, linea, pulsa, tinta } from '../mano.js';
+import { habla, lienzo, marcador, otra, pantalla, tirar } from './comun.js';
 
 export const LARGO = { 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 7, 9: 6, 10: 5, 11: 4, 12: 3 };
 const CARRILES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], d6 = x => Number.isInteger(x) && x >= 1 && x <= 6;
@@ -33,29 +34,26 @@ export default {
     return false;
   },
   render(root, st, api) {
-    const Q = 34, svg = s('svg', { viewBox: `0 0 ${9 * Q + 34} ${11 * Q + 6}`, class: 'tablero', role: 'img', 'aria-label': 'Once carriles del 2 al 12 con meta común a la derecha' });
+    const Q = 34, H = 29, svg = lienzo('14', 344, 330, 'Once carriles del 2 al 12 con meta común a la derecha');
     const t = st.turno, puedo = st.gana == null && api.puedo(t), apostar = puedo && !st.aposto && st.quedan[t] > 0;
     CARRILES.forEach((c, i) => {
-      const L = LARGO[c], y = 3 + i * Q, x0 = 30 + (8 - L) * Q;
-      svg.append(s('text', { x: 14, y: y + Q / 2 + 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: st.gana === c ? COL[0] : '#111' }, String(c)));
+      const L = LARGO[c], y = 5 + i * H, x0 = 30 + (8 - L) * Q, cy = y + 13.5;
+      svg.append(letra(x0 - 13, y + 20, c, 18, { titulo: true, color: '#fffdf6' }));
       for (let p = 0; p < L; p++) {
-        const x = x0 + p * Q, k = c + ':' + p, d = st.ap[k], aqui = st.pos[c] === p, pasada = p < st.pos[c];
-        svg.append(s('rect', { x, y, width: Q, height: Q, fill: pasada ? '#ddd' : aqui ? '#fff7d6' : '#fff', stroke: '#111', 'stroke-width': aqui ? 2.6 : 1 }),
-          s('circle', { cx: x + Q / 2, cy: y + Q / 2, r: 11, fill: d != null ? COL[d] : '#fff', stroke: '#111', 'stroke-width': 1.2 }),
-          s('text', { x: x + Q / 2, y: y + Q / 2 + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: d != null ? '#fff' : '#111' }, String(premio(c, p))));
-        if (aqui && apostar && d == null) svg.append(s('rect', { x, y, width: Q, height: Q, fill: 'transparent', class: 'toca', onclick: () => api.envia({ t: 'apuesta', c }, t) }));
+        const x = x0 + p * Q, d = st.ap[c + ':' + p], aqui = st.pos[c] === p, cx = x + Q / 2, pr = premio(c, p);
+        if (p < st.pos[c]) svg.append(tinta(linea(x + 3, cy + 6, x + Q - 5, cy + 6), 1.2, '#a5814f'), tinta(linea(x + 6, cy + 9, x + Q - 9, cy + 9), 1, '#a5814f'));
+        if (d != null && !aqui) svg.append(pieza('denario' + d, cx, cy, 25));
+        if (!aqui) svg.append(letra(cx, cy + 5, pr, 14, { titulo: true, color: d != null ? '#fffdf6' : p < st.pos[c] ? '#c3a677' : '#7a5a2e' }));
       }
-      svg.append(s('rect', { x: 30 + 8 * Q, y, width: Q - 4, height: Q, fill: st.pos[c] >= L ? '#111' : '#fff', stroke: '#111', 'stroke-width': 1 }));
+      const p = Math.min(st.pos[c], L), cx = x0 + p * Q + Q / 2;
+      if (apostar && st.pos[c] < L && st.ap[c + ':' + st.pos[c]] == null) svg.append(lateCaja(cx - 16, y + 1, 32, 25, COL[t], 2.4));
+      svg.append(pieza('cuadriga_', cx, cy - 1, 32)); const dq = st.ap[c + ':' + st.pos[c]]; if (dq != null) svg.append(pieza('denario' + dq, cx + 10, y + 8, 17)); if (st.pos[c] < L) svg.append(letra(cx + 10, y + 12.5, premio(c, st.pos[c]), 13, { titulo: true, halo: dq == null ? '#fffdf6' : null, color: dq == null ? '#8d3240' : '#fffdf6' }));
+      if (apostar && st.pos[c] < L && st.ap[c + ':' + st.pos[c]] == null) svg.append(pulsa(cx - 20, y - 1, 40, 30, () => api.envia({ t: 'apuesta', c }, t)));
     });
-    svg.append(s('text', { x: 30 + 8.5 * Q - 2, y: 11 * Q + 2, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700 }, 'META'));
-    const n = i => api.nombre(i) + (api.asiento === i ? ' (tú)' : '');
-    const partes = [marcador(api, [0, 1].map(i => (st.gana != null ? `cobra ${st.cobro[i]}` : `${st.quedan[i]} apuestas`))), svg,
-      h('p', { class: 'nota' }, 'La casilla resaltada es donde está cada cuadriga; el número es lo que cobra quien apueste ahí si esa cuadriga gana.')];
-    if (st.d) partes.push(h('div', { class: 'tirada' }, caraDado(st.d[0], 36), caraDado(st.d[1], 36), h('b', {}, '= ' + (st.d[0] + st.d[1]))));
-    if (st.msg) partes.push(aviso(st.msg));
-    if (st.gana != null) partes.push(aviso(st.vence < 0 ? 'Empate.' : `${n(st.vence)} cobra más denarios.`, 'fin'), otra(api, 'Otra carrera'));
-    else if (!puedo) partes.push(aviso(`Turno de ${n(t)}.`));
-    else partes.push(apostar ? aviso('Si quieres apostar, toca la casilla resaltada de una cuadriga. Luego tira.') : null, boton('Tirar 2 dados', () => api.envia({ t: 'tira', d: [dado(), dado()] }, t), 'primario'));
-    root.replaceChildren(...partes.filter(Boolean));
+    const n = i => api.nombre(i) + (api.asiento === i && !api.solo ? ' (tú)' : ''), abajo = [], cab = marcador(api, [0, 1].map(i => (st.gana != null ? `cobra ${st.cobro[i]}` : [ico('denario' + i, 20), `quedan ${st.quedan[i]}`])));
+    if (st.gana != null) abajo.push(habla(st.d, st.msg, st.vence < 0 ? 'Empate.' : `${n(st.vence)} cobra más denarios.`, 'fin'), otra(api, 'Otra carrera'));
+    else if (!puedo) abajo.push(habla(st.d, st.msg, `Turno de ${n(t)}.`));
+    else abajo.push(habla(st.d, st.msg, apostar ? 'Si quieres, toca una cuadriga y apuesta. Luego tira.' : 'Te toca tirar.'), tirar(2, () => api.envia({ t: 'tira', d: [dado(), dado()] }, t)));
+    pantalla(root, { cab, tablero: svg, abajo, alto: 98, cartel: st.gana != null ? (st.vence < 0 ? 'Empate' : `Gana ${api.nombre(st.vence)}`) : null });
   }
 };
