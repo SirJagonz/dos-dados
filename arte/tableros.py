@@ -2,8 +2,8 @@
 from pluma import *
 import motivos1 as A, motivos2 as B
 from motivos1 import pino, arbol, casa, palmera
-import motivos3 as C3, motivos4 as D4
-S = {**A.M, **B.M, **C3.M, **D4.M}; T = {}
+import motivos3 as C3, motivos4 as D4, motivos5 as E5
+S = {**A.M, **B.M, **C3.M, **D4.M, **E5.M}; T = {}
 def t(k, w, h, ex=0):
     def d(f): T[k] = (w, h, f, ex); return f
     return d
@@ -725,3 +725,32 @@ def f40(D, z=0, base=336, paso=66, R0=17.5):
     p = [paso40(i, base, paso) for i in range(35)]; d = suave(p, False); D.l(d, 3.4); D.l(d, 2, '#c9a27a')
     for i, (a, b_) in enumerate(p): D.f(circ(a, b_, R0), '#5a4a78' if i > 3 and i % 5 == 0 else '#3b4568', 1, linea='#11131f')
 t('40', 344, 372, 80)(f40); t('40a', 344, 430, 80)(lambda D: f40(D, 58, 394, 80, 20))
+
+# ================= 41 Obsidiana: valle al atardecer, senda de la guerra y las dos ciudades
+import cartas2 as K2
+def f41(D, alto=False):
+    D.f(caja(-4, -84, 352, 598), '#f3d9a6', 0, tapa=False); D.a('M-4 -84H348V20H-4z', '#d98a62', .85); D.a('M-4 -30H348V60H-4z', '#ecb57c', .6); D.f(circ(292, -22, 24), '#f6c65a', .9); D.f('M-4 40L36 -8L52 6L66 -6L108 40z', '#8d6a6a', 1); D.a('M36 -8L52 6L66 -6L72 4L58 16L46 12L34 14z', '#e8743a', 1); D.f(nube(54, -30, 26, 9, 9, 2), '#c9b0a8', .7)
+    D.f('M-4 34Q90 20 180 32T348 26V514H-4z', '#c9c08a', .8); [K2.selva(D, x, y, k, c) for x, y, k, c in ((14, 60, .9, '#6f9a62'), (332, 56, 1, '#5f8f58'), (308, 44, .7, '#7ba66c'), (40, 46, .6, '#7ba66c'))]; D.a(irregular(16, 34, 312, 232, 6, 8), '#e6d6a6', .9)
+    D.f(irregular(3, 3, 338, 24, 1.6, 9), '#a8744a', 1.1); D.l('M16 15H328', 1.4); [D.f(circ(172 + i * 17, 15, 4.6 if i % 3 else 6.6), ('#cc4236' if i % 3 == 0 and i else '#f4ead2'), .8) for i in range(-9, 10)]; pon(D, 'piramide', 11, 13, 1) if 0 else None
+    D.f(irregular(3, 272, 338, 97, 1.8, 9), '#e9dcbc', 1.3); D.a('M6 300H338V303H6z', '#c9b083', .7)
+    if alto: D.f(irregular(3, 374, 338, 54, 1.8, 9), '#dccaa2', 1.2)
+    [D.mata(x, y, 6, 3, .5, '#6f7f3a') for x, y in ((20, 262), (326, 258), (10, 200), (334, 150))]
+t('41', 344, 372, 80)(f41); t('41a', 344, 430, 80)(lambda D: f41(D, True))
+# ================= 42 Abisal: tres aguas y la cubierta del barco
+def f42(D, p=72, H=372):
+    y0 = 3; D.f(caja(-4, -84, 352, 598), '#8fd0cf', 0, tapa=False); D.a('M-4 -84H348V-24H-4z', '#cfe6ea', 1); D.l('M-4 -24q8-5 16 0' + 't16 0' * 22, 1); [D.a(f'M{x} -24H{x + 26}L{x - 30} {p}H{x - 78}z', '#f4ffe9', .3) for x in (90, 200, 320)]; D.f(f'M-4 {y0 + p - 1}Q80 {y0 + p - 5} 172 {y0 + p}T348 {y0 + p - 2}V{y0 + 2 * p}H-4z', '#4f86ad', .9); D.f(f'M-4 {y0 + 2 * p - 1}Q90 {y0 + 2 * p + 3} 180 {y0 + 2 * p - 2}T348 {y0 + 2 * p}V514H-4z', '#33456f', .9); r = random.Random(4); [D.n(circ(r.uniform(2, 342), r.uniform(y0 + p, y0 + 3 * p), r.uniform(.4, 1)), 0, '#dff4f0') for _ in range(60)]
+    for z in range(3): [D.f(caja(22 + c * 80.4, y0 + 2 + z * p, 78, p - 5, 6), ('#a9dcd6', '#5f94b8', '#3f5380')[z], .8, linea=('#3f8a8a', '#2b5677', '#1c2a4a')[z]) for c in range(4)]
+    for x, y, q, k in ((9, -40, 'boya', 26),): pon(D, q, x + 8, y + 8, k)
+    b = y0 + 3 * p + 1; D.f(f'M-6 {b}Q170 {b - 5} 350 {b}V514H-6z', '#a8744a', 1.2); [D.l(f'M-6 {y}Q170 {y - 3} 350 {y}', .5, '#5a3a22') for y in range(int(b) + 22, 514, 24)]; D.r(f'M-6 {b + 4}H350V514H-6z', 2, 13, .28, largo=26, roto=.4, color='#5a3a22'); [D.f(circ(x, b + 8, 2), '#5a4a3a', .5) for x in (10, 334)]
+t('42', 344, 372, 80)(f42); t('42a', 344, 430, 80)(lambda D: f42(D, 84, 430))
+# ================= 43 La Guerra del Desván: tarima, alfombra y casillas
+HEX43 = [(q, r) for r in range(-3, 4) for q in range(-3, 4) if abs(q + r) <= 3]
+ALF43 = [(-2, 2), (0, 2), (0, -2), (2, -2), (-3, 1), (3, -1), (-1, 0), (1, 0), (-1, -2), (1, 2)]
+def f43(D, R=25, cy=184, a=44, b=326):
+    D.f(caja(-4, -84, 352, 598), '#8d6440', 0, tapa=False); r = random.Random(6)
+    for i, x in enumerate(range(-4, 350, 44)): D.f(caja(x, -84, 44, 598), ('#96683f', '#8a5f3a', '#9f7046')[i % 3], .8); [D.l(f'M{x} {y}h44', .7) for y in range(-60 + (i * 53) % 90, 514, 120)]; [D.l(f'M{x + r.uniform(8, 36):.0f} {y}q3 {r.uniform(20, 40):.0f} 0 {r.uniform(40, 70):.0f}', .35, '#4a2f1c') for y in range(-80, 480, 80)]
+    D.a(f'M210 -84L344 -84V{cy}L120 {cy + 170}z', '#cfe0f4', .2); D.f(irregular(172 - R * 6.5, cy - R * 5.9, R * 13, R * 11.8, 3, 9), '#7d3a4a', 1.2); D.l(irregular(172 - R * 6.3, cy - R * 5.7, R * 12.6, R * 11.4, 2, 9), 1.1, '#e2b04a')
+    for q, s0 in HEX43:
+        x, y = 172 + R * 1.732 * (q + s0 / 2), cy + R * 1.5 * s0; D.f(poli([(x + R * .97 * math.sin(math.radians(60 * i)), y - R * .97 * math.cos(math.radians(60 * i))) for i in range(6)]), '#ecd9b0' if (q - s0) % 3 else '#e0c896', .9)
+    [D.f(irregular(3, y, 338, h, 1.6, 9), '#5a4030', 1.2) for y, h in ((3, a - 6), (b, a + 2))]
+t('43', 344, 372, 80)(f43); t('43a', 344, 430, 80)(lambda D: f43(D, 28, 213, 54, 372))

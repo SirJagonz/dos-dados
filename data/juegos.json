@@ -590,5 +590,47 @@
   "base": "Los charlatanes de Belcastel, de Wolfgang Warsch",
   "auto": true,
   "mesa": true
+ },
+ {
+  "n": 41,
+  "titulo": "Obsidiana",
+  "genero": "Mesoamérica",
+  "lema": "Tres eras, una pirámide de cartas y tres maneras de ganar: por la guerra, por el saber o por el prestigio.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Cartas",
+   "35 min"
+  ],
+  "base": "7 Wonders Duel, de Antoine Bauza y Bruno Cathala",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 42,
+  "titulo": "Abisal",
+  "genero": "Fondo marino",
+  "lema": "Del arrecife al abismo: cada criatura que traes hace trabajar a las demás.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Cartas",
+   "40 min"
+  ],
+  "base": "Wingspan, de Elizabeth Hargrave",
+  "auto": true,
+  "mesa": true
+ },
+ {
+  "n": 43,
+  "titulo": "La Guerra del Desván",
+  "genero": "Juguetes",
+  "lema": "Peluches, robots y soldaditos salen del baúl para conquistar las alfombras.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Estrategia",
+   "30 min"
+  ],
+  "base": "War Chest, de Trevor Benjamin y David Thompson",
+  "auto": true,
+  "mesa": true
  }
 ]

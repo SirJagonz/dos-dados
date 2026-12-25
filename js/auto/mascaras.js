@@ -42,7 +42,7 @@ export default deMesa({
     }
     const g = i => p.pu.filter(q => q.d === i).length, mk = (k, i) => boton([ico(PODER[k][0], 30), h('span', { class: 'dosl' }, PODER[k][1], h('small', {}, PODER[k][2]))], () => { ui.modo = modo === k ? null : k; elige(null); }, 'mini' + (modo === k ? ' elegido' : ''));
     const masc = p.gana == null && x.ve ? fila(['arle', 'medico', 'colom'].map(k => { const e = mk(k); if (!mia || !p.mas[v][CL[k]] || (k !== 'arle' && !p.pu.some(q => q.d == null && q.c[k === 'medico' ? o : v].length))) e.disabled = true; return e; })) : null;
-    pantalla(root, { cab: x.cab([0, 1].map(i => [h('b', { class: 'gordo' }, '★ ' + g(i)), ...['arle', 'medico', 'colom'].filter(k => p.mas[i][CL[k]]).map(k => ico(PODER[k][0], 18))]), { centro: String(p.mazo.length) }), tablero: svg, cartel: x.cartel, alto: 100,
+    pantalla(root, { cab: x.cab([0, 1].map(i => [h('b', { class: 'gordo' }, '★ ' + g(i)), ...['arle', 'medico', 'colom'].filter(k => p.mas[i][CL[k]]).map(k => ico(PODER[k][0], 16))]), { centro: String(p.mazo.length) }), tablero: svg, cartel: x.cartel, alto: 100,
       abajo: p.gana != null ? x.final(p.por === 'tres' ? 'Tres puentes seguidos.' : 'Cuatro puentes.') : [t, bt || masc] });
   }
 });

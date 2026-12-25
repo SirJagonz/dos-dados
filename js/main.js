@@ -116,7 +116,7 @@ function pintaPortada() {
     h('span', { class: 'estampa' }, h('img', { src: ruta('p/' + String(j.n).padStart(2, '0')), width: 320, height: 220, alt: '', loading: 'lazy', decoding: 'async' }), h('span', { class: 'num' }, String(j.n).padStart(2, '0'))),
     h('span', { class: 'gen' }, j.genero), h('b', { class: 'tit' }, j.titulo), h('span', { class: 'lema' }, j.lema), h('span', { class: 'chips' }, j.chips.map(c => h('i', {}, c))));
   $vista.replaceChildren(h('div', { class: 'portada' },
-    h('header', { class: 'cabecera' }, h('img', { class: 'ico', src: ruta('s/dados'), width: 92, height: 92, alt: '' }), h('div', {}, h('h1', {}, 'Dos Dados'), h('p', {}, '40 juegos de mesa dibujados a mano, para jugar a dos móviles.'))),
+    h('header', { class: 'cabecera' }, h('img', { class: 'ico', src: ruta('s/dados'), width: 92, height: 92, alt: '' }), h('div', {}, h('h1', {}, 'Dos Dados'), h('p', {}, '43 juegos de mesa dibujados a mano, para jugar a dos móviles.'))),
     panelSala(),
     h('nav', { class: 'filtros', 'aria-label': 'Filtrar juegos' }, FILTROS.map(([k, t]) => h('button', { class: 'filtro', type: 'button', 'aria-pressed': filtro === k ? 'true' : 'false', onclick: () => { filtro = k; pintaPortada(); } }, t))),
     grupos.map(([t, l]) => [t ? h('h2', { class: 'seccion' }, t) : null, h('div', { class: 'rejilla' }, l.map(tarjeta))]),
@@ -170,7 +170,7 @@ function vistaJuego(j, modo) {
   $vista.replaceChildren(h('div', { class: 'juego' },
     h('div', { class: 'barra' },
       h('button', { class: 'atras', type: 'button', 'aria-label': 'Volver a la portada', onclick: () => sala.op({ k: 'nav', juego: null }) }, h('img', { src: ruta('s/flecha'), width: 32, height: 32, alt: '' })),
-      h('b', { class: 'titulo' }, j.titulo),
+      h('b', { class: 'titulo' + (j.titulo.length > 18 ? ' largo' : '') }, j.titulo),
       modo === 'mesa' && j.auto ? h('button', { class: 'btn mini primario', type: 'button', onclick: () => irA('auto') }, 'Jugar') : null,
       h('button', { class: 'botonsala', type: 'button', onclick: dialogoSala }, h('span')),
       h('button', { class: 'botonico', type: 'button', 'aria-label': 'Cómo se juega', onclick: reglas }, h('img', { src: ruta('s/ayuda'), width: 32, height: 32, alt: '' })),

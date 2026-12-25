@@ -54,6 +54,9 @@ function inicio(root, n, api, empieza) {
 }
 function telon(root, n, quien, sigue) { pantalla(root, { tablero: estampa(n), alto: 170, abajo: [h('div', { class: 'habla' }, ico('pasa', 44), voz('Las cartas son secretas.', `Pásale el móvil a ${quien}.`)), boton(`Soy ${quien}: enséñame mis cartas`, sigue, 'primario')] }); }
 
+// nombre en grande y después lo que hace
+export const leyenda = (nombre, texto) => { const n = nombre.length + texto.length; return h('p', { class: 'voz' + (n > 165 ? ' muylarga' : n > 105 ? ' larga' : ''), role: 'status' }, h('b', {}, nombre + '. '), h('span', {}, texto)); };
+
 // ---- naipes
 export function naipe(svg, k, x, y, w, { prop = 100 / 72, num = null, gris = false, rot = 0 } = {}) {
   const hh = w * prop, g = s('g', { opacity: gris ? .45 : null, transform: rot ? `rotate(${rot} ${x + w / 2} ${y + hh / 2})` : null, 'pointer-events': 'none' }, lamina('c/' + k, x, y, w, hh)); if (num != null) g.append(letra(x + w * .165, y + w * .29, num, w * .29, { titulo: true, halo: '#fffdf6' })); svg.append(g); return hh;

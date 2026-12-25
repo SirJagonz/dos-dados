@@ -2,7 +2,7 @@
 import { COL, h, lamina, pieza, s } from '../util.js';
 import { letra, marco, mancha, pulsa, tinta } from '../mano.js';
 import { boton, fila, ico, lienzo, pantalla, tira, voz } from './comun.js';
-import { deMesa } from './demesa.js';
+import { deMesa, leyenda } from './demesa.js';
 import * as M from '../reglas/gatos.js';
 
 const TB = ['#3f7f9c', '#6a5fa0', '#5f7a5f', '#c98a2a'], EF = [['p', 'pescado'], ['g', 'garra'], ['v', 'corazon'], ['r', 'roba'], ['d', 'tiraya'], ['x', 'destierra']], img = c => 'c/g' + String(c).padStart(2, '0'), lista = e => EF.filter(([k]) => e[k]).map(([k, i]) => [i, e[k]]);
@@ -44,8 +44,8 @@ export default deMesa({
     else if (!mia) ab = [p.ev && p.ev.s === o && p.ev.t !== 'fin' ? voz(`${x.di(o, '', '{n}')} ${({ carta: 'juega', compra: 'compra', exilia: 'destierra', rompe: 'te rompe' })[p.ev.t] || ''} ${M.CARTA[p.ev.c].n}.`, '') : x.espera()];
     else if (tira_) ab = [voz('Te han asustado.', `Toca una carta para descartarla${yo.tira > 1 ? ` (faltan ${yo.tira})` : ''}.`)];
     else if (sel && sel.t === 'mano') ab = [voz('', `${c.n}: ¿qué prefieres?`), fila(c.o.map((q, k) => boton([...lista(q).map(([i]) => ico(i, 26)), dice(q)], () => x.envia({ t: 'carta', i: sel.i, o: k }))))];
-    else if (sel && sel.t === 'fila') { const b = boton(`Comprar por ${c.c}`, () => x.envia({ t: 'compra', i: sel.i }), 'primario'); if (c.c > p.pz) b.disabled = true; ab = [voz(cuenta(sel.c), c.n + '. '), fila(b, boton('Volver', () => pide(null)))]; }
-    else if (sel && sel.t === 'ref') { const b = boton(`Romper con ${c.ref} garras`, () => x.envia({ t: 'rompe', i: sel.i }), 'primario'); if (p.ga < c.ref || (guar && !c.gu)) b.disabled = true; ab = [voz(guar && !c.gu ? 'Antes hay que romper el refugio que protege.' : cuenta(sel.c), c.n + '. '), fila(b, boton('Volver', () => pide(null)))]; }
+    else if (sel && sel.t === 'fila') { const b = boton(`Comprar por ${c.c}`, () => x.envia({ t: 'compra', i: sel.i }), 'primario'); if (c.c > p.pz) b.disabled = true; ab = [leyenda(c.n, cuenta(sel.c)), fila(b, boton('Volver', () => pide(null)))]; }
+    else if (sel && sel.t === 'ref') { const b = boton(`Romper con ${c.ref} garras`, () => x.envia({ t: 'rompe', i: sel.i }), 'primario'); if (p.ga < c.ref || (guar && !c.gu)) b.disabled = true; ab = [leyenda(c.n, guar && !c.gu ? 'Antes hay que romper el refugio que protege.' : cuenta(sel.c)), fila(b, boton('Volver', () => pide(null)))]; }
     else { const op = yo.mano.some(q => !M.CARTA[q].o), todo = () => { const st = x.st; for (let g = 0; g < 40; g++) { const q = st.p.j[v]; if (st.p !== p || p.pen || p.gana != null) break; const i = q.mano.findIndex(z => !M.CARTA[z].o); if (i < 0) break; x.envia({ t: 'carta', i }); } };
       const rep = hecho && !yo.mesa.length ? `${x.di(o, '', '{n}')} ${[hecho.g ? `te quita ${hecho.g} ${hecho.g === 1 ? 'vida' : 'vidas'}` : '', hecho.com.length ? 'compra ' + hecho.com.map(q => M.CARTA[q].n).join(' y ') : ''].filter(Boolean).join(' y ') || 'no hace nada'}.` : '', compra = p.fila.some(q => q != null && M.CARTA[q].c <= p.pz);
       ab = [voz(rep, n ? (op ? 'Toca tus cartas para jugarlas.' : 'Te queda una carta con elección: tócala.') : compra ? 'Compra en el callejón o termina.' : guar && p.ga ? 'Sus refugios frenan las garras: tócalos.' : 'Termina el turno.'), fila(n && op ? boton('Jugar todo', todo, 'primario') : null, boton(p.ga && !guar ? `Fin: ${p.ga} ${p.ga === 1 ? 'garra' : 'garras'}` : 'Fin del turno', () => x.envia({ t: 'fin' }), n ? '' : 'primario'))]; }

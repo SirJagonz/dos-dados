@@ -173,3 +173,24 @@ def _40(D):
     x = -6; r = random.Random(3)
     for i in range(12): w = r.uniform(22, 36); hh = r.uniform(16, 42); D.n(caja(x, 196 - hh * .5, w, 60), .6, '#1f2238'); D.n(f'M{x - 2} {197 - hh * .5}l{w / 2 + 2} -11l{w / 2 + 2} 11z', .4, '#1f2238'); D._rell(2, caja(x + 7, 208 - hh * .5, 5, 7), '#f2c84b'); x += w
     pon(D, 'cohete1', 96, 156, 104, -14); pon(D, 'cohete0', 230, 154, 104, 14); pon(D, 'bolsa', 163, 172, 88); [pon(D, f'polvo{i}', x, y, 28) for i, x, y in ((2, 142, 122), (3, 172, 112), (5, 196, 132))]
+import cartas2 as K2, motivos5 as M5
+def suelto(D, f, x, y, w, rot=0, fx=1, base=100):
+    with D.en(x, y, w / base, rot, fx):
+        with D.en(-base / 2, -base * (.5 if base == 100 else .35)): f(D)
+@p
+def _41(D):
+    cielo(D, '#d9764a', '#f6cf8a', 90); D.f(circ(160, 74, 46), '#f6c65a', 1.1); D.f('M-4 130L44 66L64 82L84 68L140 134z', '#7d5a62', 1.1); D.a('M44 66L64 82L84 68L92 80L74 96L58 90L42 92z', '#e8643a', 1); D.f('M-4 136Q160 118 324 134V226H-4z', '#7f8d4c', 1); K2.grada(D, 196, 196, 214, 138, 5, '#e6d2a4', techo='#c8402f'); [K2.selva(D, x, y, k, c) for x, y, k, c in ((26, 178, 1.9, '#3f7a4c'), (308, 186, 2, '#4f8a55'), (66, 160, 1.2, '#5f9a5c'))]
+    suelto(D, M5.M['chimal'], 292, 188, 50, 12)
+    with D.en(76, 164, 1.36): # el guerrero jaguar
+        with D.en(-45, -32): D.f('M14 66Q16 46 32 44H58Q74 46 76 66z', '#3f6fae', 1.1); D.f('M20 20Q18 4 30 8L36 13H54L60 8Q72 4 70 20Q74 44 58 52H32Q16 44 20 20z', '#e8a83c', 1.4); D.f('M32 30Q45 24 58 30Q60 48 45 50Q30 48 32 30z', '#b9764a', 1.1); [D.l(circ(x, y, 1.9), .9) for x, y in ((28, 16), (38, 16), (45, 19), (52, 16), (62, 16), (25, 28), (65, 28), (26, 38), (64, 38))]; [D.f(f'M{x} 26l2 5 3-5z', 'papel', .6) for x in (35, 41, 47, 52)]; D.n(circ(39, 36, 1.8)); D.n(circ(51, 36, 1.8)); D.l('M41 44h8M45 38v3', .9)
+    D.l('M128 214L136 96', 3); D.l('M128 214L136 96', 1.5, '#c9a27a'); D.f('M130 100L138 64L144 98z', '#23212c', 1); [suelto(D, M5.M[k], x, 204, 30) for k, x in (('rJ', 158), ('rO', 190), ('cacaop', 222))]
+@p
+def _42(D):
+    D.f(caja(-4, -4, 328, 228), '#8fd0cf', 0, tapa=False); D.a('M-4 -4H324V40H-4z', '#d6f0e4', .9); [D.a(f'M{x} -4H{x + 30}L{x - 40} 150H{x - 100}z', '#f7ffe9', .35) for x in (110, 220, 330)]; D.f('M-4 82Q80 74 170 84T324 78V226H-4z', '#4f86ad', 1); D.f('M-4 144Q90 152 180 142T324 148V226H-4z', '#2f4068', 1); D.f('M-4 208Q60 196 140 206T324 200V226H-4z', '#59536e', 1); r = random.Random(3); [D.n(circ(r.uniform(4, 316), r.uniform(90, 200), r.uniform(.6, 1.5)), 0, '#dff4f0') for _ in range(40)]
+    for n, x, y, w, f in ((2, 62, 42, 118, 1), (0, 262, 44, 92, -1), (13, 268, 118, 90, 1), (35, 132, 112, 128, 1), (24, 226, 180, 150, -1), (29, 44, 180, 92, 1), (31, 124, 192, 76, 1)): suelto(D, K2.CR[n], x, y, w, 0, f, 120)
+@p
+def _43(D):
+    D.f(caja(-4, -4, 328, 228), '#6a4a34', 0, tapa=False); [D.l(f'M{x} -4V120', .8) for x in range(20, 324, 36)]; D.f('M-4 -4H324L160 -4z', None, .1); D.f(circ(238, 46, 34), '#33456f', 1.5); D.f(circ(248, 38, 13), '#f6e7b0', .9); D.l('M238 12V80M204 46H272', 2); D.a('M206 40L270 40L200 226H20z', '#cfe0f4', .26); D.f('M-4 122H324V226H-4z', '#a8744a', 1.2); [D.l(f'M{x} 122L{160 + (x - 160) * 1.7:.0f} 226', .7) for x in range(0, 330, 30)]; D.f('M20 226Q40 150 160 148Q280 150 300 226z', '#7d3a4a', 1.2); D.l('M36 226Q58 160 160 158Q262 160 284 226', 1, '#e2b04a')
+    suelto(D, M5.M['baul'], 52, 104, 86); suelto(D, M5.M['cajon'], 292, 118, 62)
+    for g, x, y, w, a, f in ((M5.ju_osito, 58, 172, 84, 0, 1), (M5.ju_soldado, 118, 160, 92, -5, 1), (M5.ju_robot, 206, 158, 96, 0, -1), (M5.ju_balancin, 268, 178, 84, 4, -1), (M5.ju_peonza, 160, 194, 46, 12, 1), (M5.ju_avioneta, 146, 52, 88, -8, 1)): suelto(D, g, x, y, w, a, f)
+    [D.l(d, 1.6, '#f2c84b') for d in ('M160 158l-4-10M170 162l8-8M150 164l-9-6')] if 0 else None
