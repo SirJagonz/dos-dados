@@ -754,3 +754,18 @@ def f43(D, R=25, cy=184, a=44, b=326):
         x, y = 172 + R * 1.732 * (q + s0 / 2), cy + R * 1.5 * s0; D.f(poli([(x + R * .97 * math.sin(math.radians(60 * i)), y - R * .97 * math.cos(math.radians(60 * i))) for i in range(6)]), '#ecd9b0' if (q - s0) % 3 else '#e0c896', .9)
     [D.f(irregular(3, y, 338, h, 1.6, 9), '#5a4030', 1.2) for y, h in ((3, a - 6), (b, a + 2))]
 t('43', 344, 372, 80)(f43); t('43a', 344, 430, 80)(lambda D: f43(D, 28, 213, 54, 372))
+# ================= 44 La Posada Yokai: el valle de noche y las dos posadas (las mismas medidas que js/auto/posada.js)
+def f44(D, H=372, ch=45, tj=24, fh=33):
+    y0 = 3 + 5 * ch + 4 * 1.8 + 3; D.f(caja(-4, -84, 352, 598), '#4a5a86', 0, tapa=False); D.a('M-4 -84H348V-30H-4z', '#2f3b66', .9); D.a('M-4 -34H348V20H-4z', '#7a6a94', .6); r = random.Random(5); [D.n(circ(r.uniform(3, 341), r.uniform(-82, -20), r.uniform(.5, 1.3)), 0, '#fff7d8') for _ in range(46)]
+    D.f(circ(286, -44, 19), '#fbf0c8', .9); D.f(nube(258, -30, 30, 7, 9, 2), '#8f9cc0', .5); import cartas3 as K3; K3.fuji(D, 84, 6, 1.9, '#5d6494'); D.f('M-4 2Q80 -12 180 0T348 -4V514H-4z', '#33506a', .8); [D.l(f'M{x} -2l0 -12', 1.2, '#1f3040') or D.f(f'M{x} {-24}l-6 14h12z', '#2f5a56', .7) for x in (8, 20, 150, 330, 342, 318)]
+    D.a(caja(-4, 0, 352, y0), '#2b3f58', .8); D.f(f'M-4 {y0 - 2}Q90 {y0 - 6} 180 {y0 - 2}T348 {y0 - 3}V514H-4z', '#4f6a5c', .8); D.a(f'M-4 {H - 14}H348V514H-4z', '#3b5148', .8)
+    yb = y0 + tj + 3 * fh
+    for lado in (0, 1):
+        x = 36 if lado == 0 else 176; ex = 3 if lado == 0 else 310; D.f(caja(x - 3, y0 + tj - 2, 138, 3 * fh + 4), '#8a5f3a', 1.2)
+        for f in range(3):
+            for c in range(4): a, b = x + c * 33 + 1, y0 + tj + f * fh + 1; D.f(caja(a, b, 31, fh - 3), '#2f3148', .8); D.a(caja(a + 1, b + 1, 29, fh - 5), '#54587c', .55); D.l(f'M{a + 15.5} {b}v{fh - 3}M{a} {b + (fh - 3) / 2}h31', .35, '#8a8fb4')
+        D.f(caja(x - 6, yb, 144, 6), '#b9b0a0', .9); cx = x + 66; D.f(f'M{cx - 76} {y0 + tj + 1}Q{cx - 58} {y0 + tj - 4} {cx - 50} {y0 + 3}H{cx + 50}Q{cx + 58} {y0 + tj - 4} {cx + 76} {y0 + tj + 1}Q{cx} {y0 + tj - 5} {cx - 76} {y0 + tj + 1}z', '#3f5078', 1.3); [D.l(f'M{cx + q * 9} {y0 + 4}L{cx + q * 13.2:.0f} {y0 + tj - 4}', .5) for q in range(-5, 6)]; D.f(caja(cx - 52, y0, 104, 5), '#2f3b5c', 1)
+        g = yb - fh; D.f(f'M{ex - 1} {g - 2}Q{ex + 15} {g - 10} {ex + 32} {g - 2}V{g + 3}H{ex - 1}z', '#3f5078', 1); D.l(f'M{ex + 2} {g + 2}V{yb}M{ex + 29} {g + 2}V{yb}', 1.6); D.a(caja(ex + 3, g + 3, 26, fh - 4), '#f3c86a', .55); D.f(caja(ex - 1, yb - 1, 33, 6), '#a8744a', .9)
+        px = ex + 15; D.l(f'M{px} {g - 8}Q{px + (4 if lado else -4)} {g - 26} {px} {g - 40}', 2.6); D.l(f'M{px} {g - 8}Q{px + (4 if lado else -4)} {g - 26} {px} {g - 40}', 1.3, '#7c5636'); [D.f(nube(px + a, g - 42 + b, q, q * .7, 8, a), c, .7) for a, b, q, c in ((-6, 4, 9, '#e59ab4'), (7, 2, 9, '#d98aa8'), (0, -6, 10, '#f4b8c8'))]
+    D.f(f'M-4 {yb + 22}Q60 {yb + 14} 120 {yb + 26}T260 {yb + 24}T348 {yb + 20}V514H-4z', '#5f8fa8', .9); [D.f(circ(x, yb + y, a, b), '#a8a294', .8) for x, y, a, b in ((30, 20, 10, 5), (150, 26, 12, 6), (300, 20, 11, 5))]; [D.f(circ(x, yb + y, 8, 3.4), '#7fae5c', .7) for x, y in ((70, 44), (210, 40), (270, 56))]
+t('44', 344, 372, 80)(f44); t('44a', 344, 430, 80)(lambda D: f44(D, 430, 50.4, 30, 42))

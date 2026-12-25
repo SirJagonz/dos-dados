@@ -194,3 +194,15 @@ def _43(D):
     suelto(D, M5.M['baul'], 52, 104, 86); suelto(D, M5.M['cajon'], 292, 118, 62)
     for g, x, y, w, a, f in ((M5.ju_osito, 58, 172, 84, 0, 1), (M5.ju_soldado, 118, 160, 92, -5, 1), (M5.ju_robot, 206, 158, 96, 0, -1), (M5.ju_balancin, 268, 178, 84, 4, -1), (M5.ju_peonza, 160, 194, 46, 12, 1), (M5.ju_avioneta, 146, 52, 88, -8, 1)): suelto(D, g, x, y, w, a, f)
     [D.l(d, 1.6, '#f2c84b') for d in ('M160 158l-4-10M170 162l8-8M150 164l-9-6')] if 0 else None
+import cartas3 as K3, motivos6 as M6
+@p
+def _44(D):
+    cielo(D, '#2f3b66', '#7a6a94', 90); estrellas(D, None, 50, 5); D.f(circ(274, 34, 21), '#fbf0c8', 1.1); K3.fuji(D, 56, 116, 1.9, '#5d6494'); D.f('M-4 118Q80 104 180 114T324 110V226H-4z', '#33506a', .9); D.f('M-4 176Q160 160 324 176V226H-4z', '#4f5a6a', 1)
+    x, w = 176, 168; D.f(caja(x - 84, 62, w, 122), '#8a5f3a', 1.4)
+    for f in range(2):
+        for c in range(4): a, b = x - 80 + c * 40.5, 70 + f * 58; D.f(caja(a, b, 38, 46), '#ffd877', 1); D.l(f'M{a + 19} {b}v46M{a} {b + 23}h38', .5, '#b98a3a')
+    for i, (f, c) in ((8, (0, 0)), (13, (0, 1)), (0, (0, 2)), (16, (0, 3)), (9, (1, 0)), (12, (1, 1)), (17, (1, 2)), (10, (1, 3))): suelto(D, M6.YK[i], x - 61 + c * 40.5, 96 + f * 58, 40)
+    for f, y in ((0, 64), (1, 120)): D.f(f'M{x - 104} {y + 5}Q{x - 86} {y - 1} {x - 80} {y - (22 if f == 0 else 6)}H{x + 80}Q{x + 86} {y - 1} {x + 104} {y + 5}Q{x} {y - 2} {x - 104} {y + 5}z', '#3f5078', 1.4); [D.l(f'M{x + q * 15} {y - (21 if f == 0 else 5)}L{x + q * 18} {y - 1}', .7) for q in range(-5, 6)]
+    D.f(caja(x - 84, 38, 168, 6), '#2f3b5c', 1.1); [suelto(D, M6.M[k], a, b, 26) for k, a, b in (('farolj1', 84, 86), ('farolj1', 268, 86), ('farolj0', 84, 142), ('farolj0', 268, 142))]
+    K3.cerezo(D, 26, 186, 1.7); suelto(D, M6.oni, 292, 176, 82, 0, -1); suelto(D, M6.M['criado0'], 74, 188, 54); suelto(D, M6.M['criado1'], 224, 200, 44, 0, -1); suelto(D, M6.YK[19], 34, 58, 40, -8)
+    [suelto(D, M6.M[k], a, 206, 22) for k, a in (('arroz', 120), ('te', 146), ('seda', 172))]

@@ -106,6 +106,7 @@ button.marc { cursor: pointer; } .marc.visto { background: color-mix(in srgb, va
 .precios { flex: none; display: flex; gap: 3px; } .auto .precios .btn { min-height: 0; height: 40px; max-height: 90%; width: 38px; padding: 0; flex-direction: column; gap: 0; line-height: .9; background: var(--ocre); } .precios .btn b { font: 400 16px/.95 'Rotulo', cursive; } .auto .precios .btn small { font-size: 12.5px; }
 
 .opcion .vista { flex: none; width: 108px; height: 65px; border-radius: 4px; } .glifos { display: flex; gap: 5px; align-items: stretch; } .glifos .btn { flex: 1 1 0; min-width: 0; padding: 2px; } .glifos .btn.primario { flex: 2.1 1 0; }
+.tratos { display: flex; flex-wrap: wrap; gap: 5px; } .auto .tratos .btn { flex: 1 1 17%; gap: 3px; padding: 2px 3px; white-space: nowrap; }
 .fichas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; } .auto .fichas .btn { flex-direction: column; gap: 0; padding: 2px 1px 3px; min-height: calc(60px * var(--k)); font-size: 14px; line-height: 1; } .fichas .btn .ico { width: calc(44px * var(--k)); height: calc(44px * var(--k)); margin: -1px 0; } .fichas .vacia { grid-column: 1 / -1; min-height: calc(60px * var(--k)); display: grid; place-items: center; color: var(--gris); }
 button.estante { font: inherit; color: inherit; text-align: left; cursor: pointer; } button.estante:disabled { cursor: default; } .estante.cogida { opacity: .5; border-width: 3px; } .que b i { font: 400 13px/1 'Mano', cursive; color: var(--gris); }
 

@@ -632,5 +632,19 @@
   "base": "War Chest, de Trevor Benjamin y David Thompson",
   "auto": true,
   "mesa": true
+ },
+ {
+  "n": 44,
+  "titulo": "La Posada Yokai",
+  "genero": "Japón fantástico",
+  "lema": "Dos posadas para espíritus, tres criados por ronda y un oni que cobra tributo en cada esquina.",
+  "chips": [
+   "1 o 2 jugadores",
+   "Estrategia",
+   "35 min"
+  ],
+  "base": "Targi, de Andreas Steiger",
+  "auto": true,
+  "mesa": true
  }
 ]

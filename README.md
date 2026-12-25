@@ -1,6 +1,6 @@
 # Dos Dados · hub web
 
-43 juegos de mesa para jugar entre dos móviles: 32 de una sola hoja, que también se pueden imprimir, y 11 de cartas, losetas, estrategia y mazos, que se juegan además contra la máquina. Sitio estático: no hay servidor de juego, ni cuentas, ni compilación. Los dos navegadores se conectan directamente por WebRTC usando [Trystero](https://github.com/dmotz/trystero) 0.27.0 (incluido en `vendor/`).
+44 juegos de mesa para jugar entre dos móviles: 32 de una sola hoja, que también se pueden imprimir, y 12 de cartas, losetas, estrategia y mazos, que se juegan además contra la máquina. Sitio estático: no hay servidor de juego, ni cuentas, ni compilación. Los dos navegadores se conectan directamente por WebRTC usando [Trystero](https://github.com/dmotz/trystero) 0.27.0 (incluido en `vendor/`).
 
 ## Publicarlo en GitHub Pages
 
@@ -18,7 +18,7 @@ El archivo `.nojekyll` ya está incluido. Todas las rutas son relativas, así qu
 
 Sin sala también funciona en un solo móvil: los solitarios tal cual y los juegos por turnos pasándose el teléfono.
 
-### Cartas, losetas y mazos (33–43)
+### Cartas, losetas y mazos (33–44)
 
 Máscaras, La Corte del Bosque, Vidrieras, La Comarca, Enjambre, Torres de Marfil, Siete Vidas, Pirotecnia, Obsidiana, Abisal y La Guerra del Desván. No tienen hoja imprimible. Se juegan en una sala entre dos móviles, los dos en el mismo móvil o contra la máquina, en tres niveles. El rival automático decide solo con lo que vería una persona: no mira tu mano ni el orden del mazo.
 
@@ -40,7 +40,7 @@ En modo reglas nada se desplaza: el tablero ocupa el alto que dejan el marcador 
 
 ## Dibujos
 
-Todas las ilustraciones salen de código propio en `arte/`: `pluma.py` imita tinta de grosor variable, tramas y aguada; `motivos*.py` son las piezas, `tableros.py` los fondos y `portadas.py` las 43 portadas y `cartas.py` y `cartas2.py` las cartas y losetas. Para rehacer una: `cd arte && python3 haz.py t 05` (`t` tablero, `s` pieza, `p` portada, `c` carta o loseta).
+Todas las ilustraciones salen de código propio en `arte/`: `pluma.py` imita tinta de grosor variable, tramas y aguada; `motivos*.py` son las piezas, `tableros.py` los fondos y `portadas.py` las 44 portadas y `cartas.py`, `cartas2.py` y `cartas3.py` las cartas y losetas. Para rehacer una: `cd arte && python3 haz.py t 05` (`t` tablero, `s` pieza, `p` portada, `c` carta o loseta).
 
 Lo que cambia durante la partida (rutas, vallas, resaltados) lo dibuja `js/mano.js` con el mismo temblor.
 
@@ -64,8 +64,8 @@ js/sala.js          documento compartido: operaciones, copia al entrar, reparaci
 js/mesa.js          mesa compartida (zoom, tinta, fichas, dados)
 js/auto/*.js        un módulo por juego; comun.js reparte la pantalla, marcos.js adapta solitarios y
                     «tira y escribe», ayuda.js es la chuleta de reglas
-js/auto/demesa.js   marco de los juegos 33-43: inicio, rival automático, telón entre turnos
-js/reglas/*.js      reglas y rival automático de los juegos 33-43, sin nada de pantalla
+js/auto/demesa.js   marco de los juegos 33-44: inicio, rival automático, telón entre turnos
+js/reglas/*.js      reglas y rival automático de los juegos 33-44, sin nada de pantalla
 js/mano.js          trazos temblorosos dibujados en el momento
 img/                dibujos: t tableros, s piezas, p portadas, c cartas y losetas
 arte/               código que genera los dibujos
